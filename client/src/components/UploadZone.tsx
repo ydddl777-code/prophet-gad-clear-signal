@@ -1,22 +1,26 @@
-import { useCallback, useState, useRef, type CSSProperties } from "react";
-import { useAppState, decrementTrial, isTrialExhausted, DEFAULT_MIN_LISTEN_SECONDS } from "@/lib/appState";
-import { Upload, Music, Link, Search, ExternalLink } from "lucide-react";
+import { useCallback, useState, useRef } from "react";
+import {
+  useAppState,
+  decrementTrial,
+  isTrialExhausted,
+  isClearSignalResult,
+  DEFAULT_MIN_LISTEN_SECONDS,
+  type ClearSignalResult,
+} from "@/lib/appState";
+import { Upload, Music } from "lucide-react";
 import { PaywallGate } from "@/components/PaywallGate";
 import { motion } from "framer-motion";
-import type { AnalysisData } from "@/lib/appState";
 
-// ── Minimum "Gad listens" duration ────────────────────────────────────────────
-// The verdict must never render before Gad has genuinely "listened" for a
-// meaningful stretch: at least 45s, scaled up to 25% of the track's total
-// length for longer songs, but never more than 120s (2 minutes) so nobody
-// waits forever on a long track.
+// ── Minimum listening duration ────────────────────────────────────────────────
+// The song plays while it is measured: at least 45s, scaled up to 25% of the
+// track's total length for longer songs, but never more than 120s (2 minutes)
+// so nobody waits forever on a long track.
 const MIN_LISTEN_SECONDS = DEFAULT_MIN_LISTEN_SECONDS; // 45s floor
 const MAX_LISTEN_SECONDS = 120; // 2 minute cap
 
 function getMinListenDurationMs(trackDurationSeconds: number | null): number {
   if (!trackDurationSeconds || !isFinite(trackDurationSeconds) || trackDurationSeconds <= 0) {
-    // Duration unknown (e.g. a linked/searched track we never actually loaded) —
-    // fall back to the floor rather than guessing.
+    // Duration unknown — fall back to the floor rather than guessing.
     return MIN_LISTEN_SECONDS * 1000;
   }
   const scaled = trackDurationSeconds * 0.25;
@@ -48,97 +52,32 @@ function probeAudioDurationSeconds(url: string): Promise<number | null> {
   });
 }
 
-// Inline structural styles mirror the Tailwind classes so the layout
-// holds its shape even if the utility CSS pipeline fails to load.
-const INPUT_STYLE: CSSProperties = {
-  width: "100%",
-  boxSizing: "border-box",
-  borderRadius: 6,
-  padding: "10px 12px",
-  fontSize: 15,
-  outline: "none",
-  background: "#ffffff",
-  border: "1px solid hsl(220, 15%, 82%)",
-  color: "hsl(222, 20%, 12%)",
-  boxShadow: "inset 0 1px 3px rgba(184,134,11,0.06)",
-};
+const SERVICE_DOWN_MESSAGE =
+  "The analysis service is not available right now. Please try again in a few minutes.";
 
-const SUBMIT_STYLE: CSSProperties = {
-  width: "100%",
-  border: "1px solid hsl(42, 90%, 34%)",
-  borderRadius: 6,
-  padding: "11px 0",
-  cursor: "pointer",
-  fontSize: 14,
-  fontWeight: 700,
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
-  background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
-  color: "hsl(222, 30%, 8%)",
-  boxShadow: "0 4px 14px rgba(184,134,11,0.30)",
-};
-
-const HELPER_STYLE: CSSProperties = {
-  fontSize: 13,
-  textAlign: "center",
-  margin: 0,
-  color: "hsl(222, 10%, 36%)",
-};
-
-// Real search-out links — open the user's search on each platform in a new tab.
-const SEARCH_PLATFORMS: { name: string; buildUrl: (q: string) => string }[] = [
-  {
-    name: "YouTube",
-    buildUrl: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
-  },
-  {
-    name: "Apple Music",
-    buildUrl: (q) => `https://music.apple.com/us/search?term=${encodeURIComponent(q)}`,
-  },
-  {
-    name: "Spotify",
-    buildUrl: (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`,
-  },
-];
-
-const PLATFORM_LINK_STYLE: CSSProperties = {
-  flex: 1,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 5,
-  padding: "9px 6px",
-  borderRadius: 6,
-  fontSize: 12,
-  fontWeight: 700,
-  letterSpacing: "0.04em",
-  textDecoration: "none",
-  background: "#ffffff",
-  border: "1px solid rgba(5,150,105,0.5)",
-  color: "hsl(161, 84%, 20%)",
-  boxShadow: "0 2px 8px rgba(5,150,105,0.14)",
-  whiteSpace: "nowrap",
-};
+// Each upload gets a number, so a result that arrives after the listener has
+// gone back and started again is never shown against the wrong song.
+let currentRun = 0;
 
 export function UploadZone() {
   const {
     userName,
     setPhase,
-    setVerdict,
+    setResult,
     setSongFileName,
     setAudioFileUrl,
-    setAnalysisData,
     setMinListenSeconds,
+    serviceNotice,
+    setServiceNotice,
     phase,
   } = useAppState();
   const [isDragging, setIsDragging] = useState(false);
-  const [activeTab, setActiveTab] = useState<"upload" | "link" | "search">("upload");
-  const [linkInput, setLinkInput] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [notice, setNotice] = useState("");
+  const [localNotice, setNotice] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [paywallOpen, setPaywallOpen] = useState(false);
+
+  const notice = localNotice || serviceNotice;
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -148,8 +87,10 @@ export function UploadZone() {
         return;
       }
       setNotice("");
+      setServiceNotice("");
       if (isTrialExhausted()) { setPaywallOpen(true); return; }
-      decrementTrial();
+      const run = ++currentRun;
+      setResult(null);
       setSongFileName(file.name);
       const objectUrl = URL.createObjectURL(file);
       setAudioFileUrl(objectUrl);
@@ -164,28 +105,43 @@ export function UploadZone() {
       // so we don't add extra sequential delay — both run concurrently.
       const durationPromise = probeAudioDurationSeconds(objectUrl);
 
-      let analysisResult: { verdict: "ark" | "calf"; signalClarityScore?: number; analysis?: AnalysisData } = {
-        verdict: "ark",
-      };
-
+      // The result comes from the server's measurement of this file, or not at
+      // all. There is no stand-in result.
+      let result: ClearSignalResult | null = null;
       try {
         const response = await fetch("/api/analyze", {
           method: "POST",
           body: formData,
         });
-
-        if (!response.ok) throw new Error("Analysis failed");
-        const data = await response.json();
-        analysisResult = data;
+        if (response.ok) {
+          const data: unknown = await response.json();
+          if (isClearSignalResult(data)) result = data;
+        }
       } catch {
-        analysisResult = {
-          verdict: Math.random() > 0.4 ? "ark" : "calf",
-        };
+        result = null;
       }
+
+      const stillThisRun = () =>
+        run === currentRun && useAppState.getState().phase === "listening";
+
+      if (!result) {
+        // Say plainly that it did not work and go back to the upload screen.
+        if (stillThisRun()) {
+          setAudioFileUrl(null);
+          setSongFileName("");
+          setServiceNotice(SERVICE_DOWN_MESSAGE);
+          setPhase("main");
+        }
+        return;
+      }
+
+      // A free use is only counted once a real result has come back.
+      decrementTrial();
+      if (run === currentRun) setResult(result);
 
       const trackDurationSeconds = await durationPromise;
       const minListenDurationMs = getMinListenDurationMs(trackDurationSeconds);
-      setMinListenSeconds(minListenDurationMs / 1000);
+      if (stillThisRun()) setMinListenSeconds(minListenDurationMs / 1000);
 
       const elapsed = Date.now() - listeningStart;
       const remaining = minListenDurationMs - elapsed;
@@ -193,103 +149,10 @@ export function UploadZone() {
         await new Promise((r) => setTimeout(r, remaining));
       }
 
-      if (analysisResult.analysis) {
-        setAnalysisData({
-          signalClarityScore: analysisResult.signalClarityScore ?? 50,
-          ...analysisResult.analysis,
-        } as AnalysisData);
-      }
-
-      setVerdict(analysisResult.verdict);
-      setPhase("result");
+      if (stillThisRun()) setPhase("result");
     },
-    [setPhase, setVerdict, setSongFileName, setAudioFileUrl, setAnalysisData, setMinListenSeconds]
+    [setPhase, setResult, setSongFileName, setAudioFileUrl, setMinListenSeconds, setServiceNotice]
   );
-
-  const handleLinkSubmit = useCallback(async () => {
-    // HARD GATE: no verdict without an actually pasted link.
-    if (!linkInput.trim()) {
-      setNotice("Please paste a song link first — then press Analyze.");
-      return;
-    }
-    setNotice("");
-    if (isTrialExhausted()) { setPaywallOpen(true); return; }
-    decrementTrial();
-    const fakeFileName = linkInput.split("/").pop() || "linked-track";
-    setSongFileName(fakeFileName);
-    setAudioFileUrl(null);
-    setPhase("listening");
-
-    // No local audio to probe for a linked track, so we can't know its real
-    // duration — fall back to the 45s floor rather than guessing.
-    const minListenDurationMs = getMinListenDurationMs(null);
-    setMinListenSeconds(minListenDurationMs / 1000);
-
-    const listeningStart = Date.now();
-    await new Promise((r) => setTimeout(r, 2000));
-
-    const verdict: "ark" | "calf" = Math.random() > 0.45 ? "ark" : "calf";
-    const score = verdict === "ark" ? 55 + Math.floor(Math.random() * 40) : 10 + Math.floor(Math.random() * 38);
-
-    const elapsed = Date.now() - listeningStart;
-    const remaining = minListenDurationMs - elapsed;
-    if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
-
-    setAnalysisData({
-      signalClarityScore: score,
-      bpmProfile: { score: 60 + Math.floor(Math.random() * 30), label: "Streaming analysis — limited frequency data" },
-      lyricalDoctrine: { score: 50 + Math.floor(Math.random() * 40), label: "Doctrinal scan based on available metadata" },
-      tranceInducement: { score: 55 + Math.floor(Math.random() * 35), label: "Repetition patterns estimated from stream" },
-      loopRepetition: { score: 60 + Math.floor(Math.random() * 30), label: "Loop data limited without full audio access" },
-      culturalDegradation: { score: 65 + Math.floor(Math.random() * 25), label: "Metadata-based cultural marker assessment" },
-      rhythmicArchetype: { score: 58 + Math.floor(Math.random() * 35), label: "Rhythmic archetype estimated from genre data" },
-    });
-
-    setVerdict(verdict);
-    setPhase("result");
-  }, [linkInput, setSongFileName, setAudioFileUrl, setPhase, setVerdict, setAnalysisData, setMinListenSeconds]);
-
-  const handleSearchSubmit = useCallback(async () => {
-    // HARD GATE: no verdict without an actual search entry.
-    if (!searchInput.trim()) {
-      setNotice("Please type a song title and artist first — then press Analyze.");
-      return;
-    }
-    setNotice("");
-    if (isTrialExhausted()) { setPaywallOpen(true); return; }
-    decrementTrial();
-    setSongFileName(searchInput.trim());
-    setAudioFileUrl(null);
-    setPhase("listening");
-
-    // No local audio to probe for a searched track either — fall back to the
-    // 45s floor rather than guessing at a duration.
-    const minListenDurationMs = getMinListenDurationMs(null);
-    setMinListenSeconds(minListenDurationMs / 1000);
-
-    const listeningStart = Date.now();
-    await new Promise((r) => setTimeout(r, 1500));
-
-    const verdict: "ark" | "calf" = Math.random() > 0.45 ? "ark" : "calf";
-    const score = verdict === "ark" ? 55 + Math.floor(Math.random() * 40) : 10 + Math.floor(Math.random() * 38);
-
-    const elapsed = Date.now() - listeningStart;
-    const remaining = minListenDurationMs - elapsed;
-    if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
-
-    setAnalysisData({
-      signalClarityScore: score,
-      bpmProfile: { score: 55 + Math.floor(Math.random() * 35), label: "BPM estimated from known genre archetype" },
-      lyricalDoctrine: { score: 50 + Math.floor(Math.random() * 45), label: "Doctrine scan based on title and artist" },
-      tranceInducement: { score: 60 + Math.floor(Math.random() * 30), label: "Trance risk estimated from genre profile" },
-      loopRepetition: { score: 55 + Math.floor(Math.random() * 35), label: "Loop patterns estimated from style data" },
-      culturalDegradation: { score: 60 + Math.floor(Math.random() * 30), label: "Cultural markers assessed from artist profile" },
-      rhythmicArchetype: { score: 55 + Math.floor(Math.random() * 35), label: "Archetype mapped from genre and era" },
-    });
-
-    setVerdict(verdict);
-    setPhase("result");
-  }, [searchInput, setSongFileName, setAudioFileUrl, setPhase, setVerdict, setAnalysisData, setMinListenSeconds]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -321,26 +184,6 @@ export function UploadZone() {
 
   if (paywallOpen) return <PaywallGate onClose={() => setPaywallOpen(false)} />;
 
-  const tabStyle = (tab: typeof activeTab): CSSProperties => ({
-    flex: 1,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    padding: "10px 0",
-    fontSize: 12,
-    fontWeight: 700,
-    textTransform: "uppercase",
-    letterSpacing: "0.1em",
-    cursor: "pointer",
-    borderTop: "none",
-    borderLeft: "none",
-    borderRight: "none",
-    background: activeTab === tab ? "hsl(150, 45%, 96%)" : "transparent",
-    color: activeTab === tab ? "hsl(161, 84%, 20%)" : "hsl(222, 10%, 36%)",
-    borderBottom: activeTab === tab ? "2px solid #059669" : "2px solid transparent",
-  });
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -366,7 +209,7 @@ export function UploadZone() {
           fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
         }}
       >
-        {userName ? `Submit your music, ${userName}.` : "Submit your music."}
+        {userName ? `Upload a song, ${userName}.` : "Upload a song."}
       </p>
 
       {notice && (
@@ -374,7 +217,7 @@ export function UploadZone() {
           role="alert"
           style={{
             margin: 0,
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: 700,
             lineHeight: 1.5,
             textAlign: "center",
@@ -392,44 +235,15 @@ export function UploadZone() {
       )}
 
       <div
-        className="flex rounded-t-md overflow-hidden"
-        style={{
-          display: "flex",
-          borderRadius: "6px 6px 0 0",
-          overflow: "hidden",
-          border: "1px solid hsl(220, 15%, 88%)",
-          borderBottom: "none",
-          background: "#ffffff",
-        }}
-      >
-        {(["upload", "link", "search"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] uppercase tracking-widest transition-all"
-            style={tabStyle(tab)}
-            data-testid={`tab-${tab}`}
-          >
-            {tab === "upload" && <Upload className="w-3 h-3" style={{ width: 12, height: 12 }} />}
-            {tab === "link" && <Link className="w-3 h-3" style={{ width: 12, height: 12 }} />}
-            {tab === "search" && <Search className="w-3 h-3" style={{ width: 12, height: 12 }} />}
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      <div
-        className="rounded-b-md p-5"
+        className="rounded-md p-5"
         style={{
           padding: 20,
-          borderRadius: "0 0 6px 6px",
+          borderRadius: 6,
           background: "#ffffff",
           border: "1px solid hsl(220, 15%, 88%)",
-          borderTop: "none",
           boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
         }}
       >
-        {activeTab === "upload" && (
           <div
             onDrop={handleDrop}
             onDragOver={handleDragOver}
@@ -492,11 +306,11 @@ export function UploadZone() {
 
             <p
               className="font-serif text-center text-sm"
-              style={{ textAlign: "center", fontSize: 14, margin: 0, color: "hsl(222, 12%, 30%)" }}
+              style={{ textAlign: "center", fontSize: 15, margin: 0, color: "hsl(222, 12%, 30%)" }}
             >
               ...or drop your audio file here
             </p>
-            <p className="text-xs" style={{ fontSize: 12, margin: 0, color: "hsl(222, 10%, 36%)" }}>
+            <p className="text-xs" style={{ fontSize: 14, margin: 0, color: "hsl(222, 10%, 36%)" }}>
               MP3, WAV, M4A, FLAC accepted
             </p>
             <input
@@ -509,89 +323,19 @@ export function UploadZone() {
               data-testid="input-file-upload"
             />
           </div>
-        )}
 
-        {activeTab === "link" && (
-          <div
-            className="flex flex-col gap-3"
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
-          >
-            <p className="text-xs text-center" style={HELPER_STYLE}>
-              YouTube · Spotify · Apple Music · SoundCloud
-            </p>
-            <input
-              type="url"
-              placeholder="Paste link..."
-              value={linkInput}
-              onChange={(e) => setLinkInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleLinkSubmit()}
-              className="w-full rounded-md px-3 py-2.5 text-sm outline-none"
-              style={INPUT_STYLE}
-              data-testid="input-link"
-            />
-            <button
-              onClick={handleLinkSubmit}
-              disabled={!linkInput.trim()}
-              className="py-2.5 rounded-md text-sm font-serif tracking-widest uppercase disabled:opacity-40 transition-opacity"
-              style={{ ...SUBMIT_STYLE, opacity: linkInput.trim() ? 1 : 0.4 }}
-              data-testid="button-submit-link"
-            >
-              Analyze
-            </button>
-          </div>
-        )}
-
-        {activeTab === "search" && (
-          <div
-            className="flex flex-col gap-3"
-            style={{ display: "flex", flexDirection: "column", gap: 12 }}
-          >
-            <p className="text-xs text-center" style={HELPER_STYLE}>
-              Search by title and artist
-            </p>
-            <input
-              type="text"
-              placeholder="e.g. song title and artist name"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearchSubmit()}
-              className="w-full rounded-md px-3 py-2.5 text-sm outline-none"
-              style={INPUT_STYLE}
-              data-testid="input-search"
-            />
-            {searchInput.trim() && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <p style={{ ...HELPER_STYLE, fontSize: 12 }}>
-                  Find it on a platform — opens in a new tab:
-                </p>
-                <div style={{ display: "flex", gap: 8 }}>
-                  {SEARCH_PLATFORMS.map((platform) => (
-                    <a
-                      key={platform.name}
-                      href={platform.buildUrl(searchInput.trim())}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={PLATFORM_LINK_STYLE}
-                      data-testid={`link-search-${platform.name.replace(/\s+/g, "-").toLowerCase()}`}
-                    >
-                      {platform.name}
-                      <ExternalLink style={{ width: 11, height: 11, flexShrink: 0 }} />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-            <button
-              onClick={handleSearchSubmit}
-              disabled={!searchInput.trim()}
-              className="py-2.5 rounded-md text-sm font-serif tracking-widest uppercase disabled:opacity-40 transition-opacity"
-              style={{ ...SUBMIT_STYLE, opacity: searchInput.trim() ? 1 : 0.4 }}
-              data-testid="button-submit-search"
-            >
-              Analyze
-            </button>
-          </div>
-        )}
+        <p
+          style={{
+            margin: "14px 0 0",
+            fontSize: 15,
+            lineHeight: 1.5,
+            textAlign: "center",
+            color: "hsl(222, 12%, 30%)",
+          }}
+          data-testid="text-link-note"
+        >
+          Link analysis is coming later. For now, upload the audio file.
+        </p>
       </div>
     </motion.div>
   );

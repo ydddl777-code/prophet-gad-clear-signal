@@ -1,137 +1,126 @@
 import { useEffect, useRef } from "react";
-import { useAppState } from "@/lib/appState";
+import { useAppState, type Measure } from "@/lib/appState";
+import { BAND_INFO, RESULT_FOOTNOTE } from "@/lib/bands";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Award, RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "lucide-react";
+import { RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "lucide-react";
 import { generateCertificate } from "@/lib/certificate";
-import { speakElevenLabs, speakBrowser, playClip, VOICE_CLIPS } from "@/lib/tts";
+import { speakElevenLabs, speakBrowser } from "@/lib/tts";
 import { BookOffer } from "@/components/BookOffer";
 
-function ScoreGauge({ score }: { score: number }) {
-  const isHigh = score >= 70;
-  const isMid = score >= 45;
-  const color = isHigh
-    ? "hsl(42, 95%, 40%)"
-    : isMid
-    ? "hsl(35, 85%, 38%)"
-    : "hsl(350, 72%, 40%)";
+const INK = "hsl(222, 20%, 15%)";
+const INK_SOFT = "hsl(222, 12%, 30%)";
+const TRACK = "hsl(220, 15%, 90%)";
+// One calm colour for every measurement bar: a bar shows an amount, not a grade.
+const BAR = "hsl(200, 45%, 36%)";
 
+const CARD_STYLE = {
+  background: "#ffffff",
+  border: "1px solid hsl(220, 15%, 88%)",
+  borderRadius: 8,
+  boxShadow: "0 8px 28px rgba(184,134,11,0.12)",
+  padding: 20,
+  textAlign: "left" as const,
+};
+
+const HEADING_STYLE = {
+  margin: 0,
+  fontSize: 15,
+  fontWeight: 700,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase" as const,
+  color: INK_SOFT,
+};
+
+function clampScore(n: number): number {
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function Bar({ value, color, height = 10 }: { value: number; color: string; height?: number }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div
-        className="relative w-28 h-28 rounded-full flex items-center justify-center"
-        style={{
-          background: `conic-gradient(${color} ${score * 3.6}deg, hsl(220, 15%, 90%) 0deg)`,
-          boxShadow: isHigh
-            ? "0 8px 28px rgba(184,134,11,0.30), 0 0 60px rgba(184,134,11,0.14)"
-            : "0 8px 24px rgba(164,32,54,0.25)",
-        }}
-      >
-        <div
-          className="rounded-full flex flex-col items-center justify-center"
-          style={{
-            width: "82px",
-            height: "82px",
-            background: "#ffffff",
-            textAlign: "center",
-          }}
-        >
-          <span
-            className="font-serif text-3xl font-bold tabular-nums"
-            style={{ color, display: "block", lineHeight: 1.1 }}
-          >
-            {score}
-          </span>
-          <span
-            className="text-[9px] tracking-widest uppercase"
-            style={{ color: "hsl(222, 10%, 36%)", display: "block", marginTop: 1 }}
-          >
-            Signal
-          </span>
-        </div>
-      </div>
-      <p className="text-[10px] tracking-widest uppercase" style={{ color: "hsl(222, 10%, 34%)" }}>
-        Clarity Score
-      </p>
+    <div
+      style={{ width: "100%", height, borderRadius: height, background: TRACK, overflow: "hidden" }}
+      aria-hidden="true"
+    >
+      <motion.div
+        style={{ height: "100%", borderRadius: height, background: color }}
+        initial={{ width: 0 }}
+        animate={{ width: `${value}%` }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      />
     </div>
   );
 }
 
-type CategoryBarProps = {
-  label: string;
-  score: number;
-  detail: string;
-};
-
-function CategoryBar({ label, score, detail }: CategoryBarProps) {
-  const color =
-    score >= 70
-      ? "hsl(42, 95%, 38%)"
-      : score >= 45
-      ? "hsl(35, 85%, 36%)"
-      : "hsl(350, 72%, 40%)";
+function MeasureRow({ measure }: { measure: Measure }) {
+  const scored = measure.score >= 0;
+  const score = clampScore(measure.score);
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(222, 15%, 25%)" }}>
-          {label}
-        </span>
-        <span className="text-[10px] tabular-nums font-bold" style={{ color }}>
-          {score}
+    <li style={{ display: "flex", flexDirection: "column", gap: 6 }} data-testid="measure-row">
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+        <span style={{ fontSize: 17, fontWeight: 700, color: INK }}>{measure.label}</span>
+        <span
+          style={{
+            fontSize: 16,
+            fontWeight: scored ? 700 : 400,
+            fontStyle: scored ? "normal" : "italic",
+            color: scored ? INK : INK_SOFT,
+            whiteSpace: "nowrap",
+          }}
+          className="tabular-nums"
+        >
+          {scored ? `${score} out of 100` : "Information only"}
         </span>
       </div>
-      <div
-        className="h-0.5 rounded-full w-full"
-        style={{ background: "hsl(220, 15%, 90%)" }}
-      >
-        <motion.div
-          className="h-full rounded-full"
-          style={{ background: color }}
-          initial={{ width: 0 }}
-          animate={{ width: `${score}%` }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        />
-      </div>
-      <p className="text-[9px] italic" style={{ color: "hsl(222, 10%, 36%)" }}>
-        {detail}
-      </p>
+      {scored && <Bar value={score} color={BAR} />}
+      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: INK_SOFT }}>{measure.detail}</p>
+    </li>
+  );
+}
+
+function FindingList({ title, items, testId }: { title: string; items: string[]; testId: string }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }} data-testid={testId}>
+      <p style={HEADING_STYLE}>{title}</p>
+      <ul style={{ margin: 0, paddingLeft: 22, listStyle: "disc", display: "flex", flexDirection: "column", gap: 6 }}>
+        {items.map((item, i) => (
+          <li key={i} style={{ fontSize: 16, lineHeight: 1.5, color: INK }}>
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 export function VerdictDisplay() {
-  const { phase, verdict, userName, isKidMode, setPhase, setVerdict, voiceEnabled, analysisData, songFileName } =
-    useAppState();
+  const { phase, result, userName, setPhase, setResult, voiceEnabled } = useAppState();
   const hasSpoken = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (phase !== "result" || !verdict || hasSpoken.current || !voiceEnabled) return;
+    if (phase !== "result" || !result || hasSpoken.current || !voiceEnabled) return;
     hasSpoken.current = true;
 
     const timer = setTimeout(async () => {
+      const band = BAND_INFO[result.band];
       const namePrefix = userName ? `${userName}. ` : "";
-    const text = isKidMode
-        ? verdict === "ark"
-          ? `${namePrefix}This song carries a good signal. It is worthy.`
-          : `${namePrefix}This song carries patterns that may not serve your spirit. Seek something that uplifts.`
-        : verdict === "ark"
-        ? `${namePrefix}This track meets the Clear Signal criteria. The measured patterns show a low-concern profile.`
-        : `${namePrefix}This track does not currently meet the Clear Signal criteria. The measured patterns suggest elevated concern and deserve review.`;
+      const text =
+        `${namePrefix}The result is: ${band.title}. ${band.sentence} ` +
+        `The signal score is ${clampScore(result.signalScore)} out of 100.`;
 
       const elevenLabsAudio = await speakElevenLabs(text, "gad");
       if (elevenLabsAudio) {
         audioRef.current = elevenLabsAudio;
       } else {
-        // Canon fallback: Prophet Gad's rendered verdict delivery (HeyGen clip).
-        const ok = await playClip(VOICE_CLIPS.gadVerdict);
-        if (!ok) speakBrowser(text, { rate: 0.75, pitch: 0.6 });
+        speakBrowser(text, { rate: 0.75, pitch: 0.6 });
       }
     }, 800);
 
     return () => clearTimeout(timer);
-  }, [phase, verdict, voiceEnabled, isKidMode]);
+  }, [phase, result, voiceEnabled]);
 
   useEffect(() => {
     if (phase !== "result") {
@@ -143,12 +132,15 @@ export function VerdictDisplay() {
     }
   }, [phase]);
 
-  if (phase !== "result" || !verdict) return null;
+  if (phase !== "result" || !result) return null;
 
-  const isArk = verdict === "ark";
+  const band = BAND_INFO[result.band];
+  const score = clampScore(result.signalScore);
+  const hasFindings =
+    result.flags.length > 0 || result.cautions.length > 0 || result.notes.length > 0;
 
-  const handleDownloadCertificate = () => {
-    generateCertificate(userName, { songFileName, verdict, analysisData });
+  const handleDownloadReport = () => {
+    generateCertificate(userName, result);
   };
 
   const handleTryAgain = () => {
@@ -157,163 +149,134 @@ export function VerdictDisplay() {
       audioRef.current.pause();
       audioRef.current = null;
     }
-    setVerdict(null);
+    setResult(null);
     setPhase("main");
   };
-
-  const score = analysisData?.signalClarityScore ?? (isArk ? 72 : 28);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: "easeOut" }}
-      className="flex flex-col items-center gap-6 w-full max-w-md mx-auto"
-      style={{ textAlign: "center", alignSelf: "center" }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className="flex flex-col gap-5 w-full max-w-md mx-auto"
+      style={{ alignSelf: "center" }}
+      data-testid="panel-result"
     >
-      <ScoreGauge score={score} />
-
-      {isArk ? (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="text-center"
-          >
-            <p
-              className="font-serif text-xl tracking-wide mb-1"
-              style={{ color: "hsl(42, 95%, 34%)", fontWeight: 700 }}
-              data-testid="text-verdict-ark"
-            >
-              {isKidMode ? "This song carries a good signal." : `${userName ? userName + " — " : ""}This track meets the Clear Signal criteria.`}
-            </p>
-            <p className="text-xs italic" style={{ color: "hsl(270, 30%, 38%)" }}>
-              The shofar rises in honor.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.9 }}
-          >
-            <Button
-              onClick={handleDownloadCertificate}
-              className="text-base px-8 py-5 animate-glow-gold font-serif tracking-widest"
-              style={{
-                background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
-                color: "hsl(222, 30%, 8%)",
-                border: "1px solid hsl(42, 90%, 34%)",
-              }}
-              data-testid="button-seal-of-approval"
-            >
-              <Award className="w-4 h-4 mr-2" />
-              Download Report
-            </Button>
-          </motion.div>
-        </>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-center"
-        >
+      {/* Song, band and score */}
+      <div style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div>
+          <p style={HEADING_STYLE}>{userName ? `Results for ${userName}` : "Results"}</p>
           <p
-            className="font-serif text-xl tracking-wide mb-1"
-            style={{ color: "hsl(350, 72%, 38%)", fontWeight: 700 }}
-            data-testid="text-verdict-calf"
+            style={{ margin: "4px 0 0", fontSize: 17, color: INK, overflowWrap: "anywhere" }}
+            data-testid="text-song-name"
           >
-            {isKidMode
-              ? "This song carries patterns that deserve another look."
-              : `${userName ? userName + " — " : ""}This track does not currently meet the Clear Signal criteria.`}
+            Song: {result.songName}
           </p>
-          <p className="text-xs italic" style={{ color: "hsl(270, 30%, 38%)" }}>
-            The patterns measured here invite careful discernment.
-          </p>
-        </motion.div>
-      )}
+        </div>
 
-      {analysisData && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="w-full rounded-md p-4 flex flex-col gap-3"
+        <div
           style={{
-            background: "#ffffff",
-            border: "1px solid hsl(220, 15%, 88%)",
-            borderTop: "3px solid hsl(42, 95%, 42%)",
-            boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+            background: band.tint,
+            border: `1px solid ${band.border}`,
+            borderLeft: `6px solid ${band.color}`,
+            borderRadius: 8,
+            padding: "14px 16px",
           }}
         >
           <p
-            className="text-[10px] uppercase tracking-widest text-center mb-1"
-            style={{ color: "hsl(222, 15%, 25%)" }}
+            style={{
+              margin: 0,
+              fontSize: 32,
+              lineHeight: 1.15,
+              fontWeight: 800,
+              letterSpacing: "0.03em",
+              textTransform: "uppercase",
+              color: band.color,
+            }}
+            data-testid="text-band"
           >
-            Signal Analysis Report
+            {band.title}
           </p>
-          <CategoryBar
-            label="BPM Profile"
-            score={analysisData.bpmProfile.score}
-            detail={analysisData.bpmProfile.label}
-          />
-          <CategoryBar
-            label="Lyrical Doctrine"
-            score={analysisData.lyricalDoctrine.score}
-            detail={analysisData.lyricalDoctrine.label}
-          />
-          <CategoryBar
-            label="Trance Inducement"
-            score={analysisData.tranceInducement.score}
-            detail={analysisData.tranceInducement.label}
-          />
-          <CategoryBar
-            label="Loop Repetition"
-            score={analysisData.loopRepetition.score}
-            detail={analysisData.loopRepetition.label}
-          />
-          <CategoryBar
-            label="Cultural Degradation"
-            score={analysisData.culturalDegradation.score}
-            detail={analysisData.culturalDegradation.label}
-          />
-          <CategoryBar
-            label="Rhythmic Archetype"
-            score={analysisData.rhythmicArchetype.score}
-            detail={analysisData.rhythmicArchetype.label}
-          />
-          <p
-            className="text-[9px] italic text-center mt-1"
-            style={{ color: "hsl(222, 10%, 36%)" }}
-          >
-            Applies the same criteria to every tradition, genre, and culture.
+          <p style={{ margin: "6px 0 0", fontSize: 17, lineHeight: 1.5, color: INK }} data-testid="text-band-sentence">
+            {band.sentence}
           </p>
-        </motion.div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+            <p style={HEADING_STYLE}>Signal score</p>
+            <p style={{ margin: 0, color: INK, whiteSpace: "nowrap" }} className="tabular-nums" data-testid="text-signal-score">
+              <span style={{ fontSize: 34, fontWeight: 800, lineHeight: 1 }}>{score}</span>
+              <span style={{ fontSize: 17 }}> out of 100</span>
+            </p>
+          </div>
+          <Bar value={score} color={band.color} height={14} />
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: INK_SOFT }}>
+            <span>0</span>
+            <span>100</span>
+          </div>
+          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: INK_SOFT }}>
+            A higher score means a clearer signal.
+          </p>
+        </div>
+      </div>
+
+      {/* The measurements */}
+      <div style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 16 }}>
+        <p style={HEADING_STYLE}>What was measured</p>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 18 }}>
+          {result.measures.map((measure) => (
+            <MeasureRow key={measure.label} measure={measure} />
+          ))}
+        </ul>
+      </div>
+
+      {/* Flags, cautions and notes — each shown only when it has something in it */}
+      {hasFindings && (
+        <div style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 18 }}>
+          <FindingList title="Flags" items={result.flags} testId="list-flags" />
+          <FindingList title="Cautions" items={result.cautions} testId="list-cautions" />
+          <FindingList title="Notes" items={result.notes} testId="list-notes" />
+        </div>
       )}
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.8 }}
+      <p
+        style={{ margin: 0, fontSize: 15, lineHeight: 1.5, textAlign: "center", color: INK_SOFT }}
+        data-testid="text-result-footnote"
       >
+        {RESULT_FOOTNOTE}
+      </p>
+
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
         <Button
-          variant="ghost"
+          onClick={handleDownloadReport}
+          className="text-base px-6 py-5 gap-2"
+          style={{
+            background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
+            color: "hsl(222, 30%, 8%)",
+            border: "1px solid hsl(42, 90%, 34%)",
+          }}
+          data-testid="button-download-report"
+        >
+          <Download className="w-4 h-4" />
+          Download report
+        </Button>
+        <Button
+          variant="outline"
           onClick={handleTryAgain}
-          className="text-muted-foreground gap-2"
+          className="text-base px-6 py-5 gap-2"
           data-testid="button-try-again"
         >
           <RotateCcw className="w-4 h-4" />
-          Submit another song
+          Measure another song
         </Button>
-      </motion.div>
+      </div>
 
       {/* The open door — a warm funnel to the wider ministry */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 2.2 }}
+        transition={{ delay: 0.6 }}
         className="w-full rounded-md p-5 flex flex-col gap-3"
         style={{
           background: "#ffffff",
@@ -413,7 +376,7 @@ export function VerdictDisplay() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 2.4 }}
+        transition={{ delay: 0.8 }}
         className="w-full"
       >
         <BookOffer />

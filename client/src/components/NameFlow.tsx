@@ -25,14 +25,14 @@ export function NameFlow() {
     if (name) {
       setUserName(name);
       if (voiceEnabled) {
-        const greeting = `Welcome, ${name}. The signal is ready.`;
+        const greeting = `Welcome, ${name}. Upload a song and Clear Signal will measure it.`;
         const audio = await speakElevenLabs(greeting, "gad");
         if (!audio) speakBrowser(greeting, { rate: 0.78, pitch: 0.55 });
       }
     } else {
       if (voiceEnabled) {
         playClip(VOICE_CLIPS.huldahUpload).then((ok) => {
-          if (!ok) speakHuldah("Welcome. Submit a song and the Prophet will render a verdict.");
+          if (!ok) speakHuldah("Welcome. Upload a song and Clear Signal will measure it.");
         });
       }
     }
@@ -42,7 +42,7 @@ export function NameFlow() {
   const handleSkip = () => {
     if (voiceEnabled) {
       playClip(VOICE_CLIPS.huldahUpload).then((ok) => {
-        if (!ok) speakHuldah("Welcome. Submit a song and the Prophet will render a verdict.");
+        if (!ok) speakHuldah("Welcome. Upload a song and Clear Signal will measure it.");
       });
     }
     setPhase("main");
@@ -121,7 +121,7 @@ export function NameFlow() {
           margin: 0,
           maxWidth: 280,
         }}>
-          Share your name so Prophet Gad can address you directly in his verdict.
+          Share your name and we will put it on your results.
         </p>
 
         <p style={{

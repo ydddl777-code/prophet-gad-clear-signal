@@ -6,28 +6,22 @@ import { Button } from "@/components/ui/button";
 import { speakHuldah } from "@/lib/tts";
 
 const STATUS_MESSAGES = [
-  "Evaluating frequency balance...",
-  "Assessing trance-inducement risk...",
-  "Measuring lyric signal...",
-  "Scanning for trance patterns...",
-  "Analyzing rhythmic archetype...",
-  "Detecting cultural markers...",
-  "Reviewing lyric alignment...",
-  "Mapping frequency signatures...",
-  "Scanning for loop saturation...",
-  "Assessing consciousness-alteration risk...",
-  "Calculating Signal Clarity Score...",
-  "Checking the Clear Signal criteria...",
-  "Weighing the frequency profile...",
-  "Final calibration in progress...",
+  "Measuring the tempo...",
+  "Measuring repetition...",
+  "Measuring the rise and fall in loudness...",
+  "Measuring the low-end...",
+  "Finding the key...",
+  "Putting the measurements together...",
 ];
 
-// The visible "Gad listens" timer mirrors the actual enforced minimum
-// analysis duration (max(45s, 25% of track length), capped at 120s) set by
-// UploadZone via setMinListenSeconds, so the progress bar always finishes
-// right as the verdict becomes available.
+// The visible timer mirrors the actual enforced minimum listening duration
+// (max(45s, 25% of track length), capped at 120s) set by UploadZone via
+// setMinListenSeconds, so the progress bar always finishes right as the
+// result becomes available.
 
-function useBrainwaveCanvas(
+// A moving line shown while the song plays. It is decoration only: it is not
+// a reading of the song or of the listener.
+function useWaveCanvas(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   elapsed: number,
   totalDuration: number
@@ -59,74 +53,20 @@ function useBrainwaveCanvas(
       offsetRef.current += 1.2;
 
       const progress = elapsed / totalDuration;
-      const segments = 6;
-      const segWidth = w / segments;
+      const amp = h * 0.26 * (0.45 + progress * 0.55);
 
-      for (let seg = 0; seg < segments; seg++) {
-        const seed = (seg * 7 + 3) % 11;
-        const isTheta = seed > 5 || (progress > 0.4 && progress < 0.75 && seed > 3);
-        const isRepetition = seed === 3 || seed === 8;
-
-        const baseFreq = isTheta ? 0.08 + seed * 0.005 : 0.04 + seed * 0.003;
-        const baseAmp = isTheta ? h * 0.35 : h * 0.2;
-
-        const flickerActive =
-          isRepetition && Math.sin(offsetRef.current * 0.1 + seg) > 0.3;
-        const globalOpacity = flickerActive
-          ? 0.15 + Math.random() * 0.3
-          : 0.55;
-
-        const color = isTheta
-          ? `rgba(185, 28, 28, ${globalOpacity})`
-          : `rgba(5, 150, 105, ${globalOpacity})`;
-
-        ctx.beginPath();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = color;
-
-        const startX = seg * segWidth;
-        const endX = startX + segWidth;
-
-        for (let x = startX; x <= endX; x += 1) {
-          const localX = x - startX;
-          const t = localX / segWidth;
-          const wave1 =
-            Math.sin((x + offsetRef.current) * baseFreq) * baseAmp;
-          const wave2 =
-            Math.sin((x + offsetRef.current * 0.7) * baseFreq * 1.5) *
-            baseAmp *
-            0.4;
-          const wave3 =
-            Math.sin((x + offsetRef.current * 1.3) * baseFreq * 0.6) *
-            baseAmp *
-            0.3;
-          const envelope = Math.sin(t * Math.PI);
-          const y =
-            h / 2 +
-            (wave1 + wave2 + wave3) * envelope * (0.3 + progress * 0.7);
-
-          if (x === startX) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-
-        if (isTheta && progress > 0.3) {
-          ctx.beginPath();
-          ctx.lineWidth = 0.8;
-          ctx.strokeStyle = `rgba(185, 28, 28, ${globalOpacity * 0.4})`;
-          for (let x = startX; x <= endX; x += 1) {
-            const localX = x - startX;
-            const t = localX / segWidth;
-            const spike =
-              Math.sin((x + offsetRef.current * 1.8) * 0.12) * baseAmp * 0.6;
-            const envelope = Math.sin(t * Math.PI);
-            const y = h / 2 + spike * envelope;
-            if (x === startX) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
+      ctx.beginPath();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(5, 150, 105, 0.6)";
+      for (let x = 0; x <= w; x += 1) {
+        const wave1 = Math.sin((x + offsetRef.current) * 0.045) * amp;
+        const wave2 = Math.sin((x + offsetRef.current * 0.7) * 0.0675) * amp * 0.4;
+        const wave3 = Math.sin((x + offsetRef.current * 1.3) * 0.027) * amp * 0.3;
+        const y = h / 2 + wave1 + wave2 + wave3;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       }
+      ctx.stroke();
 
       const scanX = (offsetRef.current * 1.5) % w;
       const gradient = ctx.createLinearGradient(scanX - 30, 0, scanX + 30, 0);
@@ -149,7 +89,7 @@ function useBrainwaveCanvas(
 }
 
 export function ListeningState() {
-  const { phase, songFileName, audioFileUrl, voiceEnabled, minListenSeconds } = useAppState();
+  const { phase, songFileName, audioFileUrl, voiceEnabled, minListenSeconds, result } = useAppState();
   const totalDuration = minListenSeconds || DEFAULT_MIN_LISTEN_SECONDS;
   const [elapsed, setElapsed] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -158,7 +98,7 @@ export function ListeningState() {
   const [statusIndex, setStatusIndex] = useState(0);
   const hudlahSpokenRef = useRef(false);
 
-  useBrainwaveCanvas(canvasRef, elapsed, totalDuration);
+  useWaveCanvas(canvasRef, elapsed, totalDuration);
 
   useEffect(() => {
     if (phase !== "listening") {
@@ -225,7 +165,7 @@ export function ListeningState() {
       !hudlahSpokenRef.current
     ) {
       hudlahSpokenRef.current = true;
-      speakHuldah("How are you feeling as you hear this? The signal doesn't lie.");
+      speakHuldah("Your song is being measured. The results are almost ready.");
     }
   }, [elapsed, phase, voiceEnabled]);
 
@@ -237,7 +177,7 @@ export function ListeningState() {
   const timeLabel =
     elapsed < totalDuration
       ? `${minutesLeft}:${String(secondsLeft).padStart(2, "0")} remaining`
-      : "Analysis complete...";
+      : "Almost done...";
 
   return (
     <motion.div
@@ -247,14 +187,14 @@ export function ListeningState() {
     >
       <div className="flex flex-col items-center gap-1">
         <p
-          className="font-serif text-lg tracking-wide"
+          className="font-serif text-xl tracking-wide"
           style={{ color: "hsl(42, 95%, 34%)", fontWeight: 700 }}
           data-testid="text-listening"
         >
-          Gad listens.
+          Measuring the sound.
         </p>
         <div className="flex items-center gap-2">
-          <p className="text-sm text-muted-foreground truncate max-w-[200px]">
+          <p className="text-base text-muted-foreground truncate max-w-[240px]">
             {songFileName}
           </p>
           <Button
@@ -289,7 +229,7 @@ export function ListeningState() {
           />
         </div>
         <p
-          className="text-xs tabular-nums"
+          className="text-base tabular-nums"
           style={{ color: "hsl(222, 10%, 34%)" }}
           data-testid="text-timer"
         >
@@ -306,43 +246,31 @@ export function ListeningState() {
           background: "#ffffff",
           boxShadow: "0 8px 24px rgba(5,150,105,0.12)",
         }}
-        data-testid="brainwave-canvas"
+        data-testid="wave-canvas"
       >
         <canvas ref={canvasRef} className="w-full h-full" />
-        <div className="absolute bottom-1.5 left-2 flex items-center gap-3">
-          <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span className="text-[9px]" style={{ color: "hsl(222, 10%, 34%)" }}>
-              Alpha
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-red-700" />
-            <span className="text-[9px]" style={{ color: "hsl(222, 10%, 34%)" }}>
-              Theta
-            </span>
-          </div>
-        </div>
       </div>
 
       <motion.p
-        key={statusIndex}
+        key={result ? "done" : statusIndex}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -6 }}
         transition={{ duration: 0.6 }}
-        className="text-xs text-center tracking-wider italic"
-        style={{ color: "hsl(350, 72%, 38%)" }}
+        className="text-base text-center"
+        style={{ color: "hsl(222, 20%, 20%)" }}
         data-testid="text-status-message"
       >
-        {STATUS_MESSAGES[statusIndex]}
+        {result
+          ? "The measuring is finished. Your results will show when the timer ends."
+          : STATUS_MESSAGES[statusIndex]}
       </motion.p>
 
       <p
-        className="text-[10px] italic text-center tracking-wider"
+        className="text-sm text-center"
         style={{ color: "hsl(222, 10%, 36%)" }}
       >
-        The waves show rhythm, repetition, and dynamic movement.
+        The moving line is decoration only. The measuring is done on your audio file.
       </p>
     </motion.div>
   );

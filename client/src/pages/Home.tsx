@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
 export default function Home() {
-  const { phase, setPhase, songFileName } = useAppState();
+  const { phase, setPhase, result } = useAppState();
   const [, navigate] = useLocation();
   const [gateMessage, setGateMessage] = useState("");
   const showMainContent = phase === "main" || phase === "listening" || phase === "result";
@@ -34,13 +34,12 @@ export default function Home() {
 
   const goForward = () => {
     if (phase === "main") {
-      // HARD GATE: no verdict without an actually submitted song.
-      setGateMessage(
-        "Please upload a song, paste a link, or search first — then the analysis can begin."
-      );
+      // HARD GATE: no result without an actually submitted song.
+      setGateMessage("Please upload a song first — then the measuring can begin.");
     } else if (phase === "listening") {
-      // Analysis already running on a real submission — allow skipping the wait.
-      if (songFileName) setPhase("result");
+      // Skipping the wait is allowed only once the real result has arrived.
+      if (result) setPhase("result");
+      else setGateMessage("Still measuring your song. One moment, please.");
     } else if (phase === "result") {
       navigate("/about");
     }
@@ -140,7 +139,7 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6, duration: 0.8 }}
                 style={{
-                  fontSize: 14,
+                  fontSize: 15,
                   fontStyle: "italic",
                   textAlign: "center",
                   color: "hsl(222, 10%, 34%)",
@@ -148,7 +147,7 @@ export default function Home() {
                   margin: 0,
                 }}
               >
-                Clear Signal reviews rhythm, repetition, lyric signal, and trance-inducement risk.
+                Clear Signal measures the sound itself: repetition, dynamics and low-end.
               </motion.p>
 
               <AnimatePresence mode="wait">

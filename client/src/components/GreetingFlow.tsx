@@ -339,23 +339,22 @@ export function GreetingFlow() {
             }}
           >
             <li style={{ marginBottom: 7 }}>
-              It is a <strong>music discernment app</strong> — submit any song (upload, link, or
-              search); it tests the sound in about two minutes.
+              It is a <strong>music awareness tool</strong> — upload any song and it measures the
+              sound, usually in about two minutes.
             </li>
             <li style={{ marginBottom: 7 }}>
-              Flags <strong>mood-altering rhythms</strong> and hypnotic, repetitive loops built to
-              bypass judgment.
+              Measures <strong>repetition</strong> — how much the sound changes over time.
             </li>
             <li style={{ marginBottom: 7 }}>
-              Measures <strong>tempo and BPM</strong> that push the body into a trance state instead
-              of rest.
+              Measures <strong>dynamics</strong> — the natural rise and fall in loudness.
             </li>
             <li style={{ marginBottom: 7 }}>
-              Reads the <strong>lyrical signal</strong> — what a song names, teaches, and points you
-              toward.
+              Measures the <strong>low-end</strong> — how much of the sound is deep bass. Tempo
+              and key are reported as plain facts and are not scored.
             </li>
             <li style={{ marginBottom: 0 }}>
-              Scores the <strong>neurological impact</strong> and returns one clear verdict (0–100).
+              Measures the <strong>sound itself</strong> — repetition, dynamics and low-end — and
+              reports what it finds (0–100).
             </li>
           </ul>
         </div>
@@ -371,10 +370,10 @@ export function GreetingFlow() {
             maxWidth: 560,
           }}
         >
-          Clear Signal applies the same listening criteria across traditions, genres, and nations:
-          rhythm, repetition, lyric signal, dynamic movement, and trance-inducement risk. Its
-          visual world honors the ancient office of Prophet Gad while keeping the analysis itself
-          focused on measurable patterns in the sound.
+          Clear Signal applies the same measurements to every song, across traditions, genres, and
+          nations. It reports measured facts about the sound. It does not judge the artist or the
+          message. Its visual world honors the ancient office of Prophet Gad while keeping the
+          analysis itself focused on measurable patterns in the sound.
         </p>
 
         <button

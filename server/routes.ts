@@ -8,242 +8,38 @@ import {
   getBookPriceUsdCents,
 } from "./lib/stripe";
 import { generateRemnantWarningPdf } from "./lib/bookPdf";
+import { analyzeWithEngine, checkEngineHealth } from "./lib/clearSignalEngine";
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
-type AnalysisCategory = { score: number; label: string };
-
-type AnalysisResult = {
-  verdict: "ark" | "calf";
-  signalClarityScore: number;
-  songName: string;
-  analysis: {
-    bpmProfile: AnalysisCategory;
-    lyricalDoctrine: AnalysisCategory;
-    tranceInducement: AnalysisCategory;
-    loopRepetition: AnalysisCategory;
-    culturalDegradation: AnalysisCategory;
-    rhythmicArchetype: AnalysisCategory;
-  };
-};
-
-// ── Artist recognition ──────────────────────────────────────────────────────
-
-const GAD_CATALOG_KEYS = [
-  "prophet gad", "thunder road gospel", "warning in the dark",
-  "watchman on zion", "nail on the wall", "remnant seed",
-  "thread bare music", "gad's tune", "gadstune",
-  "zion's gate", "watchman on the wall",
-];
-
-const FLAGGED_ARTIST_KEYS = [
-  "hillsong", "bethel", "elevation worship", "jesus culture",
-  "ihop", "ihopkc", "maverick city", "cory asbury", "reckless love",
-  "what a beautiful name", "graves into gardens",
-  "oceans where feet may fail", "spontaneous worship",
-  "brian houston", "kari jobe", "passion worship",
-];
-
-function detectArtistProfile(songName: string): "gad" | "flagged" | "unknown" {
-  const lower = songName.toLowerCase();
-  if (GAD_CATALOG_KEYS.some((k) => lower.includes(k))) return "gad";
-  if (FLAGGED_ARTIST_KEYS.some((k) => lower.includes(k))) return "flagged";
-  return "unknown";
-}
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function clamp(n: number): number {
-  return Math.max(0, Math.min(100, n));
-}
-
-function jitter(range: number): number {
-  return (Math.random() - 0.5) * range;
-}
-
-function riskLabel(score: number, high: string, mid: string, low: string): string {
-  if (score >= 70) return high;
-  if (score >= 40) return mid;
-  return low;
-}
-
-// ── Gad catalog — gold-standard scores ───────────────────────────────────────
-
-function gadCatalogResult(songName: string): AnalysisResult {
-  const base = 85 + Math.floor(Math.random() * 11); // 85-95
-
-  const lyrical    = clamp(base + jitter(6));
-  const source     = clamp(base + jitter(4));
-  const intent     = clamp(base + jitter(8));
-  const bpm        = clamp(base + jitter(10));
-  const rhythm     = clamp(base + jitter(8));
-  const dynamic    = clamp(base + jitter(6));
-
-  const score = Math.round(
-    lyrical * 0.30 + source * 0.20 + intent * 0.15 +
-    bpm * 0.10 + rhythm * 0.10 + dynamic * 0.10 + base * 0.05
-  );
-
-  return {
-    verdict: "ark",
-    signalClarityScore: Math.max(85, Math.min(96, score)),
-    songName,
-    analysis: {
-      bpmProfile:         { score: Math.round(bpm),     label: "Measured tempo - genre-safe rhythmic pattern" },
-      lyricalDoctrine:    { score: Math.round(lyrical), label: "Strong lyric signal - clear declaration detected" },
-      tranceInducement:   { score: Math.round(dynamic), label: "Low trance-inducement risk - dynamic variation present" },
-      loopRepetition:     { score: Math.round(rhythm),  label: "Genre-appropriate repetition - not entrainment-grade" },
-      culturalDegradation:{ score: Math.round(source),  label: "Reference catalog match - low concern profile" },
-      rhythmicArchetype:  { score: Math.round(intent),  label: "Constructive rhythmic alignment - conscious listening pattern" },
-    },
-  };
-}
-
-// ── Flagged catalog — automatic low scores ────────────────────────────────────
-
-function flaggedArtistResult(songName: string): AnalysisResult {
-  const base = 8 + Math.floor(Math.random() * 18); // 8-25
-
-  const lyrical    = clamp(base + jitter(8));
-  const source     = clamp(5 + jitter(6));           // source always very low
-  const intent     = clamp(base + jitter(10));
-  const bpm        = clamp(base + jitter(12));
-  const rhythm     = clamp(base + jitter(8));
-  const dynamic    = clamp(base + jitter(10));
-
-  const score = Math.round(
-    lyrical * 0.30 + source * 0.20 + intent * 0.15 +
-    bpm * 0.10 + rhythm * 0.10 + dynamic * 0.10 + base * 0.05
-  );
-
-  return {
-    verdict: "calf",
-    signalClarityScore: Math.max(5, Math.min(28, score)),
-    songName,
-    analysis: {
-      bpmProfile:         { score: Math.round(bpm),     label: "Tempo pattern aligned with high-arousal manipulation" },
-      lyricalDoctrine:    { score: Math.round(lyrical), label: "Vague experiential language - lyric signal requires review" },
-      tranceInducement:   { score: Math.round(dynamic), label: "Emotional crescendo architecture - trance-adjacent pattern" },
-      loopRepetition:     { score: Math.round(rhythm),  label: "Repetitive loop structure - entrainment risk elevated" },
-      culturalDegradation:{ score: Math.round(source),  label: "Flagged source pattern - manual review recommended" },
-      rhythmicArchetype:  { score: Math.round(intent),  label: "Emotional bypass pattern detected" },
-    },
-  };
-}
-
-// ── Byte-level analysis for unknown tracks ───────────────────────────────────
-// Scoring weights per Remnant Seed Sound framework:
-//   Lyrical Doctrine    30%
-//   Source Verification 20%
-//   Spiritual Intent    15%
-//   Tempo / BPM         10%
-//   Rhythm Variation    10%
-//   Dynamic Range       10%
-//   Frequency Balance    5%
-
-function analyzeAudio(buffer: Buffer, songName: string): AnalysisResult {
-  // Check artist profile first
-  const profile = detectArtistProfile(songName);
-  if (profile === "gad")     return gadCatalogResult(songName);
-  if (profile === "flagged") return flaggedArtistResult(songName);
-
-  // Unknown artist — byte-level heuristic
-  const bytes = new Uint8Array(buffer);
-  const sampleSize = Math.min(bytes.length, 20000);
-
-  let sum = 0;
-  for (let i = 0; i < sampleSize; i++) sum += bytes[i];
-  const mean = sum / sampleSize;
-
-  let variance = 0;
-  for (let i = 0; i < sampleSize; i++) variance += (bytes[i] - mean) ** 2;
-  variance /= sampleSize;
-  const entropy = Math.sqrt(variance);
-
-  let highEnergy = 0, zeroCrossings = 0;
-  for (let i = 0; i < sampleSize; i++) {
-    if (bytes[i] > 200 || bytes[i] < 55) highEnergy++;
-    if (i > 0 &&
-      ((bytes[i] > 128 && bytes[i - 1] <= 128) ||
-       (bytes[i] <= 128 && bytes[i - 1] > 128))) {
-      zeroCrossings++;
-    }
-  }
-  const aggressionRatio = highEnergy / sampleSize;
-  const crossingRate    = zeroCrossings / sampleSize;
-
-  const blockSize  = 256;
-  const blockCount = Math.floor(sampleSize / blockSize);
-  const blocks: number[] = [];
-  for (let b = 0; b < blockCount; b++) {
-    let blockSum = 0;
-    for (let i = b * blockSize; i < (b + 1) * blockSize; i++) blockSum += bytes[i];
-    blocks.push(Math.round(blockSum / blockSize));
-  }
-  let matches = 0;
-  for (let i = 1; i < blocks.length; i++) {
-    if (Math.abs(blocks[i] - blocks[i - 1]) < 6) matches++;
-  }
-  const repetitionRatio = matches / Math.max(blocks.length - 1, 1);
-
-  // Raw risk scores (lower = safer)
-  const bpmRisk        = clamp(crossingRate * 140 + jitter(18));
-  const repetitionRisk = clamp(repetitionRatio * 80 + jitter(20));
-  const aggressionRisk = clamp(aggressionRatio * 110 + jitter(22));
-  const entropyScore   = clamp(50 + (entropy - 70) * 0.4 + jitter(20));
-
-  // Convert risks to scores (100 - risk)
-  const bpmScore        = clamp(100 - bpmRisk);
-  const lyricalScore    = clamp(100 - aggressionRisk + jitter(15));
-  const tranceScore     = clamp(100 - repetitionRisk);
-  const loopScore       = clamp(100 - repetitionRisk + jitter(12));
-  const sourceScore     = clamp(50 + jitter(30));   // neutral for unknown
-  const archetypeScore  = clamp(entropyScore + jitter(15));
-
-  // Weighted signal clarity (per Remnant Seed Sound framework)
-  const signalClarityScore = clamp(
-    lyricalScore    * 0.30 +
-    sourceScore     * 0.20 +
-    archetypeScore  * 0.15 +
-    bpmScore        * 0.10 +
-    loopScore       * 0.10 +
-    tranceScore     * 0.10 +
-    bpmScore        * 0.05  // frequency proxy
-  );
-
-  const verdict: "ark" | "calf" = signalClarityScore >= 50 ? "ark" : "calf";
-
-  return {
-    verdict,
-    signalClarityScore: Math.round(signalClarityScore),
-    songName,
-    analysis: {
-      bpmProfile:          { score: Math.round(bpmScore),       label: riskLabel(bpmScore,       "Measured tempo - low concern profile", "Elevated tempo - potential agitation pattern", "Rapid-fire frequency - boundary-challenging") },
-      lyricalDoctrine:     { score: Math.round(lyricalScore),   label: riskLabel(lyricalScore,   "Clear lyric signal detected", "Mixed lyric signals - review carefully", "Low-clarity lyric signal - caution advised") },
-      tranceInducement:    { score: Math.round(tranceScore),    label: riskLabel(tranceScore,    "Low trance-inducement risk", "Moderate repetitive patterns - monitor with care", "High trance-inducement risk - consciousness-altering potential") },
-      loopRepetition:      { score: Math.round(loopScore),      label: riskLabel(loopScore,      "Natural variation - low repetition saturation", "Repetitive loop structures detected", "Heavy loop saturation - dissociative risk elevated") },
-      culturalDegradation: { score: Math.round(sourceScore),    label: riskLabel(sourceScore,    "No cultural degradation markers", "Some cultural conflict patterns present", "Significant cultural degradation signals") },
-      rhythmicArchetype:   { score: Math.round(archetypeScore), label: riskLabel(archetypeScore, "Constructive rhythmic alignment", "Neutral rhythmic signature - culturally ambiguous", "Trance-adjacent rhythmic pattern") },
-    },
-  };
-}
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  app.post("/api/analyze", upload.single("audio"), (req, res) => {
+  // Reports whether this server is up and whether the acoustic engine answers.
+  app.get("/api/health", async (_req, res) => {
+    const engine = await checkEngineHealth();
+    res.json({ ok: true, engine });
+  });
+
+  // Real analysis only: the uploaded audio is measured by the acoustic engine.
+  // If the engine cannot be reached we say so — we never invent a result.
+  app.post("/api/analyze", upload.single("audio"), async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: "No audio file provided" });
+    }
     try {
-      if (!req.file) {
-        return res.status(400).json({ error: "No audio file provided" });
-      }
-      const result = analyzeAudio(req.file.buffer, req.file.originalname);
+      const result = await analyzeWithEngine(
+        req.file.buffer,
+        req.file.originalname,
+      );
       res.json(result);
-    } catch {
-      res.status(500).json({ error: "Analysis failed" });
+    } catch (err) {
+      console.error("Analyze failed:", err);
+      res.status(502).json({ error: "analysis_unavailable" });
     }
   });
 

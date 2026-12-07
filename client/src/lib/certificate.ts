@@ -1,213 +1,202 @@
 import { jsPDF } from "jspdf";
-import type { AnalysisData, Verdict } from "@/lib/appState";
+import type { ClearSignalResult } from "@/lib/appState";
+import { BAND_INFO, RESULT_FOOTNOTE } from "@/lib/bands";
 
-export type CertificateOptions = {
-  songFileName?: string;
-  verdict?: Verdict;
-  analysisData?: AnalysisData | null;
-};
+type RGB = [number, number, number];
 
-type CategoryKey = Exclude<keyof AnalysisData, "signalClarityScore">;
+const GOLD: RGB = [184, 155, 40];
+const INK: RGB = [45, 50, 62];
+const SOFT: RGB = [95, 100, 112];
+const BAR: RGB = [50, 110, 133];
+const TRACK: RGB = [226, 229, 234];
 
-const CATEGORY_ROWS: { key: CategoryKey; title: string }[] = [
-  { key: "bpmProfile",          title: "BPM & Frequency Profile" },
-  { key: "lyricalDoctrine",     title: "Lyrical Doctrine" },
-  { key: "tranceInducement",    title: "Trance Inducement Risk" },
-  { key: "loopRepetition",      title: "Loop & Repetition Analysis" },
-  { key: "culturalDegradation", title: "Cultural Degradation Markers" },
-  { key: "rhythmicArchetype",   title: "Rhythmic Archetype Classification" },
-];
-
-const GOLD: [number, number, number]    = [184, 155, 40];
-const INK: [number, number, number]     = [80, 60, 30];
-const CRIMSON: [number, number, number] = [160, 40, 40];
-const PURPLE: [number, number, number]  = [106, 55, 120];
-
-function truncate(text: string, max: number): string {
-  return text.length > max ? text.slice(0, Math.max(0, max - 3)) + "..." : text;
+// The built-in PDF fonts only cover basic Latin, so swap the few typographic
+// characters that can appear in the text for plain ones.
+function plain(text: string): string {
+  return String(text ?? "")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2026/g, "...")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
 }
 
-function scoreColor(score: number): [number, number, number] {
-  if (score >= 70) return GOLD;
-  if (score >= 45) return [170, 110, 30];
-  return CRIMSON;
-}
-
-export function generateCertificate(userName: string, options: CertificateOptions = {}) {
-  const { songFileName, verdict, analysisData } = options;
-
-  const doc = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "a4",
-  });
+// Printable report of one result. It prints exactly what the results screen
+// shows: the band, the signal score, the measurements, and any flags,
+// cautions and notes.
+export function generateCertificate(userName: string, result: ClearSignalResult) {
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
+  const left = 24;
+  const right = pageWidth - 24;
+  const width = right - left;
+  const bottom = pageHeight - 30;
+  let y = 0;
 
-  // Parchment background + double border (Clear Signal house style)
-  doc.setFillColor(255, 253, 240);
-  doc.rect(0, 0, pageWidth, pageHeight, "F");
+  const frame = () => {
+    doc.setFillColor(255, 255, 255);
+    doc.rect(0, 0, pageWidth, pageHeight, "F");
+    doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+    doc.setLineWidth(0.6);
+    doc.rect(12, 12, pageWidth - 24, pageHeight - 24);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+    doc.text(doc.splitTextToSize(RESULT_FOOTNOTE, width), pageWidth / 2, pageHeight - 22, {
+      align: "center",
+    });
+  };
 
-  doc.setDrawColor(0, 107, 143);
-  doc.setLineWidth(3);
-  doc.rect(8, 8, pageWidth - 16, pageHeight - 16);
+  // Starts a new page when the next block would not fit.
+  const room = (needed: number) => {
+    if (y + needed > bottom) {
+      doc.addPage();
+      frame();
+      y = 28;
+    }
+  };
 
-  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.setLineWidth(0.5);
-  doc.rect(12, 12, pageWidth - 24, pageHeight - 24);
+  const heading = (text: string) => {
+    room(16);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+    doc.text(text.toUpperCase(), left, y, { charSpace: 0.5 });
+    y += 7;
+  };
+
+  frame();
 
   // ── Header ──────────────────────────────────────────────────────────────
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
+  doc.setFontSize(13);
   doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.text("CLEAR SIGNAL", pageWidth / 2, 25, { align: "center" });
+  doc.text("CLEAR SIGNAL", pageWidth / 2, 27, { align: "center", charSpace: 1 });
 
-  doc.setLineWidth(0.3);
-  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.line(60, 30, pageWidth - 60, 30);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.text("ANALYSIS REPORT", pageWidth / 2, 42, { align: "center" });
-
-  // ── Listener / track / date ─────────────────────────────────────────────
-  const displayName = (userName || "").trim() || "Listener";
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(12);
+  doc.setFontSize(22);
   doc.setTextColor(INK[0], INK[1], INK[2]);
-  doc.text("Prepared for:", pageWidth / 2, 52, { align: "center" });
+  doc.text("Analysis Report", pageWidth / 2, 38, { align: "center" });
 
-  // Recipient name is the one serif accent on the report — Times bold, rich gold.
-  doc.setFont("times", "bold");
-  doc.setFontSize(20);
-  doc.setTextColor(184, 134, 11);
-  doc.text(displayName.toUpperCase(), pageWidth / 2, 61, { align: "center" });
+  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+  doc.setLineWidth(0.3);
+  doc.line(left, 43, right, 43);
 
-  doc.setLineWidth(0.5);
-  doc.line(80, 65, pageWidth - 80, 65);
-
+  // ── Listener / song / date ──────────────────────────────────────────────
+  const displayName = plain((userName || "").trim()) || "Listener";
   const today = new Date().toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
 
+  y = 52;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
   doc.setTextColor(INK[0], INK[1], INK[2]);
-  if (songFileName && songFileName.trim()) {
-    doc.text(`Track: ${truncate(songFileName.trim(), 70)}`, pageWidth / 2, 73, { align: "center" });
-  }
-  doc.setFontSize(10.5);
-  doc.text(`Date of analysis: ${today}`, pageWidth / 2, 80, { align: "center" });
+  doc.text(`Prepared for: ${displayName}`, left, y);
+  y += 6.5;
+  const songLines: string[] = doc.splitTextToSize(`Song: ${plain(result.songName) || "Not named"}`, width);
+  doc.text(songLines.slice(0, 2), left, y);
+  y += 6.5 * Math.min(2, songLines.length);
+  doc.text(`Date measured: ${today}`, left, y);
+  y += 9;
 
-  // ── Verdict + overall score ─────────────────────────────────────────────
-  doc.setFont("helvetica", "bolditalic");
+  // ── Band + signal score ─────────────────────────────────────────────────
+  const band = BAND_INFO[result.band];
+  const score = Math.max(0, Math.min(100, Math.round(result.signalScore)));
+
+  doc.setFillColor(band.rgb[0], band.rgb[1], band.rgb[2]);
+  doc.rect(left, y, 1.6, 20, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.setTextColor(band.rgb[0], band.rgb[1], band.rgb[2]);
+  doc.text(band.title.toUpperCase(), left + 6, y + 8);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(12);
+  doc.setTextColor(INK[0], INK[1], INK[2]);
+  doc.text(band.sentence, left + 6, y + 16);
+  y += 29;
+
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  if (verdict === "calf") {
-    doc.setTextColor(CRIMSON[0], CRIMSON[1], CRIMSON[2]);
-    doc.text("THIS TRACK DOES NOT MEET THE CURRENT CLEAR SIGNAL CRITERIA.", pageWidth / 2, 90, { align: "center" });
-  } else if (verdict === "ark") {
-    doc.setTextColor(INK[0], INK[1], INK[2]);
-    doc.text("THIS TRACK MEETS THE CURRENT CLEAR SIGNAL CRITERIA.", pageWidth / 2, 90, { align: "center" });
-  } else {
-    doc.setTextColor(INK[0], INK[1], INK[2]);
-    doc.text("CLEAR SIGNAL CRITERIA REVIEW - SEE BREAKDOWN BELOW.", pageWidth / 2, 90, { align: "center" });
-  }
-
-  if (analysisData && typeof analysisData.signalClarityScore === "number") {
-    const overall = Math.round(analysisData.signalClarityScore);
-    const oc = scoreColor(overall);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(14);
-    doc.setTextColor(oc[0], oc[1], oc[2]);
-    doc.text(`Signal Clarity Score: ${overall} / 100`, pageWidth / 2, 99, { align: "center" });
-  }
-
-  doc.setLineWidth(0.3);
-  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.line(40, 104, pageWidth - 40, 104);
-
-  // ── Six-category breakdown ──────────────────────────────────────────────
-  doc.setFont("helvetica", "bold");
+  doc.text(`Signal score: ${score} out of 100`, left, y);
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
-  doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.text("SIX-CATEGORY BREAKDOWN", pageWidth / 2, 112, { align: "center", charSpace: 0.8 });
-
-  if (analysisData) {
-    const colX = [30, pageWidth / 2 + 8];
-    const colW = pageWidth / 2 - 46;
-    const rowY = [121, 139, 157];
-
-    CATEGORY_ROWS.forEach((row, i) => {
-      const cat = analysisData[row.key];
-      const x = colX[i % 2];
-      const y = rowY[Math.floor(i / 2)];
-
-      const score = cat && typeof cat.score === "number" ? Math.round(cat.score) : null;
-      const label = cat && cat.label ? String(cat.label) : "No data recorded for this category.";
-      const sc = score !== null ? scoreColor(score) : INK;
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(INK[0], INK[1], INK[2]);
-      doc.text(truncate(row.title, 42), x, y);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(sc[0], sc[1], sc[2]);
-      doc.text(score !== null ? `${score} / 100` : "n/a", x + colW, y, { align: "right" });
-
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(8.5);
-      doc.setTextColor(120, 100, 70);
-      doc.text(truncate(label, 68), x, y + 5);
-
-      // Score bar
-      doc.setFillColor(228, 219, 195);
-      doc.rect(x, y + 7.2, colW, 1.6, "F");
-      if (score !== null) {
-        doc.setFillColor(sc[0], sc[1], sc[2]);
-        doc.rect(x, y + 7.2, Math.max(1, (colW * Math.min(100, Math.max(0, score))) / 100), 1.6, "F");
-      }
-    });
-  } else {
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(11);
-    doc.setTextColor(120, 100, 70);
-    doc.text("Full category data was not available for this analysis session.", pageWidth / 2, 135, { align: "center" });
+  doc.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+  doc.text("A higher score means a clearer signal.", right, y, { align: "right" });
+  y += 3.5;
+  doc.setFillColor(TRACK[0], TRACK[1], TRACK[2]);
+  doc.rect(left, y, width, 3, "F");
+  if (score > 0) {
+    doc.setFillColor(band.rgb[0], band.rgb[1], band.rgb[2]);
+    doc.rect(left, y, (width * score) / 100, 3, "F");
   }
+  y += 13;
 
-  // ── Footer + seal ───────────────────────────────────────────────────────
-  doc.setLineWidth(0.3);
-  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
-  doc.line(60, 172, pageWidth - 60, 172);
+  // ── Measurements ────────────────────────────────────────────────────────
+  heading("What was measured");
+  result.measures.forEach((measure) => {
+    const scored = measure.score >= 0;
+    const value = Math.max(0, Math.min(100, Math.round(measure.score)));
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10.5);
+    const detailLines: string[] = doc.splitTextToSize(plain(measure.detail), width);
+    room(9 + (scored ? 5 : 0) + detailLines.length * 5);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(PURPLE[0], PURPLE[1], PURPLE[2]);
-  doc.text("Issued by: Clear Signal - Music discernment for all nations", pageWidth / 2, 180, { align: "center" });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setTextColor(INK[0], INK[1], INK[2]);
+    doc.text(plain(measure.label), left, y);
+    if (scored) {
+      doc.text(`${value} out of 100`, right, y, { align: "right" });
+    } else {
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(11);
+      doc.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+      doc.text("Information only", right, y, { align: "right" });
+    }
+    y += 3;
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.text("Criteria reviewed. Report generated by Clear Signal.", pageWidth / 2, 187, { align: "center" });
+    if (scored) {
+      doc.setFillColor(TRACK[0], TRACK[1], TRACK[2]);
+      doc.rect(left, y, width, 2, "F");
+      if (value > 0) {
+        doc.setFillColor(BAR[0], BAR[1], BAR[2]);
+        doc.rect(left, y, (width * value) / 100, 2, "F");
+      }
+      y += 5;
+    }
 
-  const sealX = pageWidth - 36;
-  const sealY = 181;
-  doc.setDrawColor(180, 40, 40);
-  doc.setFillColor(180, 40, 40);
-  doc.circle(sealX, sealY, 10, "F");
-  doc.setFillColor(200, 60, 60);
-  doc.circle(sealX, sealY, 8.2, "F");
+    y += 2;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10.5);
+    doc.setTextColor(SOFT[0], SOFT[1], SOFT[2]);
+    doc.text(detailLines, left, y);
+    y += detailLines.length * 5 + 4;
+  });
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.setTextColor(255, 253, 240);
-  doc.text("CLEAR", sealX, sealY - 1, { align: "center" });
-  doc.setFontSize(6);
-  doc.text("SIGNAL", sealX, sealY + 3, { align: "center" });
+  // ── Flags, cautions, notes (each only when it has something in it) ──────
+  const list = (title: string, items: string[]) => {
+    if (!items || items.length === 0) return;
+    y += 2;
+    heading(title);
+    items.forEach((item) => {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      const lines: string[] = doc.splitTextToSize(plain(item), width - 6);
+      room(lines.length * 5.2 + 2);
+      doc.setTextColor(INK[0], INK[1], INK[2]);
+      doc.text("-", left + 1, y);
+      doc.text(lines, left + 6, y);
+      y += lines.length * 5.2 + 1.5;
+    });
+  };
+
+  list("Flags", result.flags);
+  list("Cautions", result.cautions);
+  list("Notes", result.notes);
 
   const safeName =
     displayName.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "Listener";
