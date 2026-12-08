@@ -258,7 +258,7 @@ export function ListeningState() {
       </div>
 
       <motion.p
-        key={result ? "done" : statusIndex}
+        key={result && fraction > 0.9 ? "done" : statusIndex}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -6 }}
@@ -267,7 +267,7 @@ export function ListeningState() {
         style={{ color: "hsl(222, 20%, 20%)" }}
         data-testid="text-status-message"
       >
-        {result ? "Preparing your report..." : STATUS_MESSAGES[statusIndex]}
+        {result && fraction > 0.9 ? "Preparing your report..." : STATUS_MESSAGES[statusIndex]}
       </motion.p>
 
       <p

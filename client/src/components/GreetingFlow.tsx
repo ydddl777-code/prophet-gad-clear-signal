@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useAppState } from "@/lib/appState";
 import { motion } from "framer-motion";
 import { speakHuldah, playClip, stopClip, VOICE_CLIPS } from "@/lib/tts";
@@ -44,17 +44,90 @@ function BreastplateMark() {
   return <img src="/images/breastplate-logo.webp" alt="Twelve-stone breastplate" style={MARK_STYLE} />;
 }
 
+// One person on the landing page: a large office portrait with a bio box under it.
+function PersonCard({
+  image,
+  alt,
+  label,
+  testId,
+  imageTestId,
+  children,
+}: {
+  image: string;
+  alt: string;
+  label: string;
+  testId: string;
+  imageTestId?: string;
+  children: import("react").ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        flex: "1 1 420px",
+        maxWidth: 520,
+        minWidth: 0,
+        background: "#ffffff",
+        border: "1px solid hsl(220, 15%, 88%)",
+        borderTop: "3px solid hsl(42, 95%, 42%)",
+        borderRadius: 8,
+        overflow: "hidden",
+        boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+      }}
+      data-testid={testId}
+    >
+      <img
+        src={image}
+        alt={alt}
+        draggable={false}
+        data-testid={imageTestId}
+        style={{
+          width: "100%",
+          aspectRatio: "16 / 10",
+          objectFit: "cover",
+          objectPosition: "center 30%",
+          display: "block",
+        }}
+      />
+      <div style={{ padding: "14px 16px 16px" }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 800,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: GOLD_DEEP,
+            marginBottom: 6,
+          }}
+        >
+          {label}
+        </div>
+        <div
+          style={{
+            fontSize: 15,
+            lineHeight: 1.6,
+            fontStyle: "italic",
+            color: BURGUNDY,
+            margin: 0,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function GreetingFlow() {
   const { phase, setPhase, voiceEnabled } = useAppState();
-  const [hasGreeted, setHasGreeted] = useState(false);
+  const greetedRef = useRef(false);
 
   // Prophet Gad's recorded welcome starts when the landing page opens.
   // Browsers do not let a page make sound until the visitor has clicked or
   // tapped somewhere, so if the first try is blocked, the welcome starts on
   // the visitor's first click or tap on this page instead.
   useEffect(() => {
-    if (phase !== "greeting" || hasGreeted || !voiceEnabled) return;
-    setHasGreeted(true);
+    if (phase !== "greeting" || greetedRef.current || !voiceEnabled) return;
+    greetedRef.current = true;
 
     const onLanding = () => useAppState.getState().phase === "greeting";
     let waitingForTap = false;
@@ -76,7 +149,7 @@ export function GreetingFlow() {
       clearTimeout(timer);
       if (waitingForTap) document.removeEventListener("pointerdown", onFirstTap);
     };
-  }, [phase, voiceEnabled, hasGreeted]);
+  }, [phase, voiceEnabled]);
 
   if (phase !== "greeting") return null;
 
@@ -183,99 +256,73 @@ export function GreetingFlow() {
           alignItems: "center",
           gap: 18,
           padding: "24px 20px 40px",
-          maxWidth: 640,
-          margin: "0 auto",
+          maxWidth: 1110,
+          margin: "18px auto 28px",
+          // thin gold line frame around the page content, as on the report
+          border: "1px solid hsl(42, 80%, 52%)",
+          borderRadius: 10,
+          background: "rgba(255,255,255,0.55)",
         }}
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1 }}
-          style={{ width: "min(220px, 60vw)", marginLeft: "auto", marginRight: "auto" }}
-        >
-          <img
-            src={GAD_PORTRAIT}
-            alt="Prophet Gad"
-            draggable={false}
-            data-testid="img-gad-portrait"
-            style={{
-              width: "100%",
-              aspectRatio: "1 / 1",
-              borderRadius: 8,
-              objectFit: "cover",
-              background: "#ffffff",
-              border: "1px solid hsl(42, 85%, 55%)",
-              boxShadow: "0 8px 28px rgba(184,134,11,0.18)",
-              display: "block",
-            }}
-          />
-        </motion.div>
-
-        <WaveBanner />
-
+        {/* Dec 8: two large office portraits side by side, each with a short
+            bio box, in place of the small portrait and the thumbnail. */}
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 14,
-            maxWidth: 560,
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: 22,
             width: "100%",
-            background: "#ffffff",
-            border: "1px solid hsl(220, 15%, 88%)",
-            borderTop: "3px solid hsl(42, 95%, 42%)",
-            borderRadius: 8,
-            padding: "12px 14px",
-            boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
           }}
-          data-testid="huldah-greeting-card"
         >
-          <img
-            src="/images/huldah-headshot.webp"
-            alt="Prophetess Huldah"
-            draggable={false}
-            style={{
-              width: 84,
-              height: 94,
-              borderRadius: 10,
-              objectFit: "cover",
-              objectPosition: "center top",
-              border: "2px solid hsl(42, 90%, 48%)",
-              boxShadow: "0 4px 14px rgba(184,134,11,0.28)",
-              flexShrink: 0,
-              display: "block",
-            }}
-          />
-          <div>
-            <div
+          <PersonCard
+            image="/images/gad-office.jpg"
+            alt="Prophet Gad at his desk"
+            label="Prophet Gad — Founder"
+            testId="gad-bio-card"
+            imageTestId="img-gad-portrait"
+          >
+            &ldquo;I built Clear Signal for anyone who wants to know what a song is doing before
+            it comes into the house. It measures the sound itself and reports what it finds. What
+            you listen to remains your choice.&rdquo;
+            <button
+              onClick={() => playClip(VOICE_CLIPS.gadWelcome)}
               style={{
-                fontSize: 12,
-                fontWeight: 800,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
+                display: "block",
+                marginTop: 10,
+                background: "#ffffff",
                 color: GOLD_DEEP,
-                marginBottom: 4,
+                border: "1px solid hsl(42, 90%, 45%)",
+                borderRadius: 999,
+                padding: "6px 14px",
+                fontSize: 13,
+                fontWeight: 800,
+                fontStyle: "normal",
+                letterSpacing: "0.04em",
+                cursor: "pointer",
               }}
+              data-testid="button-hear-welcome"
             >
-              Prophetess Huldah — Your Guide
-            </div>
-            <p
-              style={{
-                fontSize: 15,
-                lineHeight: 1.6,
-                fontStyle: "italic",
-                color: BURGUNDY,
-                margin: 0,
-              }}
-            >
-              &ldquo;Welcome. You have arrived at Clear Signal, a place of discernment, not
-              judgment. I am Huldah, and I am here to guide you.&rdquo;
-            </p>
-          </div>
+              &#9654; Hear Prophet Gad&rsquo;s welcome
+            </button>
+          </PersonCard>
+
+          <PersonCard
+            image="/images/huldah-office.jpg"
+            alt="Prophetess Huldah at her desk"
+            label="Prophetess Huldah — Your Guide"
+            testId="huldah-greeting-card"
+          >
+            &ldquo;Welcome. You have arrived at Clear Signal, a place of discernment, not
+            judgment. I am Huldah, and I am here to guide you.&rdquo;
+          </PersonCard>
         </div>
+
+        <WaveBanner maxWidth={1062} />
 
         <div
           style={{
-            maxWidth: 560,
+            maxWidth: 760,
             width: "100%",
             background: "#ffffff",
             border: "1px solid hsl(220, 15%, 88%)",
@@ -310,7 +357,7 @@ export function GreetingFlow() {
           >
             <li style={{ marginBottom: 7 }}>
               It is a <strong>music awareness tool</strong> — upload any song and it measures the
-              sound, usually in about two minutes.
+              sound, usually in under a minute.
             </li>
             <li style={{ marginBottom: 7 }}>
               Measures <strong>repetition</strong> — how much the sound changes over time.
@@ -337,7 +384,7 @@ export function GreetingFlow() {
             color: BURGUNDY,
             fontFamily: ARIAL,
             margin: 0,
-            maxWidth: 560,
+            maxWidth: 760,
           }}
         >
           Clear Signal applies the same measurements to every song, across traditions, genres, and
