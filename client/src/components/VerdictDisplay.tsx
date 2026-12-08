@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "lucide-react";
 import { generateCertificate } from "@/lib/certificate";
 import { speakElevenLabs, speakBrowser } from "@/lib/tts";
-import { BookOffer } from "@/components/BookOffer";
 
 const INK = "hsl(222, 20%, 15%)";
 const INK_SOFT = "hsl(222, 12%, 30%)";
@@ -370,16 +369,6 @@ export function VerdictDisplay() {
           </span>
           <ExternalLink style={{ width: 14, height: 14, color: "hsl(222, 10%, 38%)", marginLeft: "auto", flexShrink: 0 }} />
         </a>
-      </motion.div>
-
-      {/* The real paid product — the full companion book behind this analysis. */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.8 }}
-        className="w-full"
-      >
-        <BookOffer />
       </motion.div>
     </motion.div>
   );
