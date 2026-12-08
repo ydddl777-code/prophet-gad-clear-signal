@@ -93,10 +93,8 @@ export function GreetingFlow() {
         <LionMark />
 
         {/* Center block — title stays truly centered.
-            Note: the BETA badge that used to float beside the title was
-            removed here now that real monetization (Stripe checkout for
-            the Remnant Warning ebook) is live — this is no longer a beta
-            product. */}
+            Dec 7: the BETA badge is back beside the title until the real
+            analyzer is live and checked. */}
         <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
           <div style={{ position: "relative", display: "inline-block" }}>
             <h1
@@ -117,6 +115,25 @@ export function GreetingFlow() {
             >
               Clear Signal
             </h1>
+            <span
+              data-testid="badge-beta"
+              style={{
+                position: "absolute",
+                top: -2,
+                left: "100%",
+                marginLeft: 8,
+                fontFamily: ARIAL,
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: "0.12em",
+                color: "#ffffff",
+                background: "hsl(352, 70%, 33%)",
+                borderRadius: 999,
+                padding: "2px 8px",
+              }}
+            >
+              BETA
+            </span>
           </div>
           <p
             style={{
