@@ -4,23 +4,9 @@ import { motion } from "framer-motion";
 import { speakHuldah, playClip, stopClip, VOICE_CLIPS } from "@/lib/tts";
 import { WaveBanner } from "@/components/WaveBanner";
 import { NavArrows } from "@/components/NavArrows";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/carousel";
 
-const GAD_PHOTOS: { src: string; alt: string; fit?: "contain" | "cover" }[] = [
-  // v2 friendly-Gad doctrine (Jul 30): seated breastplate = the one ceremonial keeper;
-  // warm/smiling Gad and the Gad & Huldah portrait carry the "come one and all" invitation.
-  // Removed: full-regalia paramilitary shot, sunglasses shot, somber tuxedo shot.
-  // Aug 3: younger beach shot (gad-carousel-5) swapped out for two new formal portraits.
-  { src: "/images/gad-carousel-1.webp", alt: "Prophet Gad, breastplate of the twelve tribes" },
-  { src: "/images/gad-portrait-tux.png", alt: "Prophet Gad in black velvet tuxedo" },
-  { src: "/images/gad-portrait-suit.png", alt: "Prophet Gad in black suit" },
-  { src: "/images/gad-carousel-6.webp", alt: "Prophet Gad and Prophetess Huldah" },
-];
+// Dec 7: carousel removed. One professional portrait of Prophet Gad.
+const GAD_PORTRAIT = "/images/gad-headshot.jpg";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 const BG_COLOR = "hsl(210, 20%, 98.5%)";
@@ -61,8 +47,6 @@ function BreastplateMark() {
 export function GreetingFlow() {
   const { phase, setPhase, voiceEnabled } = useAppState();
   const [hasGreeted, setHasGreeted] = useState(false);
-  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
-  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
     if (phase === "greeting" && !hasGreeted) {
@@ -75,21 +59,6 @@ export function GreetingFlow() {
         }, 2000);
     }
   }, [phase, voiceEnabled, hasGreeted]);
-
-  useEffect(() => {
-    if (!carouselApi) return;
-
-    const onSelect = () => setActiveSlide(carouselApi.selectedScrollSnap());
-    onSelect();
-    carouselApi.on("select", onSelect);
-
-    const autoplay = setInterval(() => carouselApi.scrollNext(), 7000);
-
-    return () => {
-      carouselApi.off("select", onSelect);
-      clearInterval(autoplay);
-    };
-  }, [carouselApi]);
 
   if (phase !== "greeting") return null;
 
@@ -189,56 +158,22 @@ export function GreetingFlow() {
           transition={{ duration: 1.1 }}
           style={{ width: "min(220px, 60vw)", marginLeft: "auto", marginRight: "auto" }}
         >
-          <Carousel
-            opts={{ loop: true }}
-            setApi={setCarouselApi}
-            className="w-full"
-            data-testid="carousel-gad-photos"
-          >
-            <CarouselContent>
-              {GAD_PHOTOS.map((photo) => (
-                <CarouselItem key={photo.src}>
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    draggable={false}
-                    style={{
-                      width: "100%",
-                      height: "min(340px, 55vh)",
-                      borderRadius: 8,
-                      objectFit: photo.fit ?? "cover",
-                      background: "#ffffff",
-                      objectPosition: photo.fit === "contain" ? "center" : "top center",
-                      border: "1px solid hsl(42, 85%, 55%)",
-                      boxShadow: "0 8px 28px rgba(184,134,11,0.18)",
-                      display: "block",
-                    }}
-                  />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-
-          <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 8 }}>
-            {GAD_PHOTOS.map((photo, i) => (
-              <button
-                key={photo.src}
-                onClick={() => carouselApi?.scrollTo(i)}
-                aria-label={`Show photo ${i + 1} of ${GAD_PHOTOS.length}`}
-                data-testid={`button-carousel-dot-${i}`}
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  border: 0,
-                  padding: 0,
-                  cursor: "pointer",
-                  background: i === activeSlide ? GOLD_DEEP : "hsl(220, 12%, 80%)",
-                  transition: "background 0.3s",
-                }}
-              />
-            ))}
-          </div>
+          <img
+            src={GAD_PORTRAIT}
+            alt="Prophet Gad"
+            draggable={false}
+            data-testid="img-gad-portrait"
+            style={{
+              width: "100%",
+              aspectRatio: "1 / 1",
+              borderRadius: 8,
+              objectFit: "cover",
+              background: "#ffffff",
+              border: "1px solid hsl(42, 85%, 55%)",
+              boxShadow: "0 8px 28px rgba(184,134,11,0.18)",
+              display: "block",
+            }}
+          />
         </motion.div>
 
         <WaveBanner />

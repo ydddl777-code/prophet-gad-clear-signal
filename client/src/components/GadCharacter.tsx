@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 
 // v2 friendly-Gad doctrine (Jul 30): the finger-raised "prophet kid" image is OUT.
-// The seated breastplate keeper is the one ceremonial face — shown modest, not looming.
-const gadImg = "/images/gad-carousel-1.webp";
+// Dec 7: one professional portrait of Prophet Gad on every screen.
+const gadImg = "/images/gad-headshot.jpg";
 
 export function GadCharacter() {
   return (
@@ -22,7 +22,7 @@ export function GadCharacter() {
             borderRadius: "50%",
             aspectRatio: "1 / 1",
             objectFit: "cover",
-            objectPosition: "center 12%",
+            objectPosition: "center 20%",
             border: "3px solid hsl(42, 90%, 45%)",
             background: "#ffffff",
             boxShadow: "0 6px 20px rgba(184,134,11,0.25)",
