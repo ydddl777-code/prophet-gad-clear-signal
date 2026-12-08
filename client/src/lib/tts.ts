@@ -1,9 +1,38 @@
 import { audioManager } from "./audioManager";
 
+// ---- One voice at a time ---------------------------------------------------
+// Every spoken line (recorded clip, ElevenLabs line, browser voice) goes
+// through this one channel. Starting a new line, or moving to another page,
+// stops whatever was speaking. The run number also cancels a line that was
+// still being fetched when the listener moved on, so it can never start late
+// and talk over the next page.
+let _run = 0;
+let _currentTts: HTMLAudioElement | null = null;
+
+export function stopAllSpeech(): void {
+  _run++;
+  if (_currentClip) {
+    _currentClip.pause();
+    _currentClip = null;
+  }
+  if (_currentTts) {
+    _currentTts.pause();
+    _currentTts = null;
+  }
+  try {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {}
+  audioManager.resumeBackground();
+}
+
 export async function speakElevenLabs(
   text: string,
   character: "gad" | "huldah"
 ): Promise<HTMLAudioElement | null> {
+  stopAllSpeech();
+  const myRun = _run;
   try {
     const response = await fetch(`/api/tts/${character}`, {
       method: "POST",
@@ -11,12 +40,18 @@ export async function speakElevenLabs(
       body: JSON.stringify({ text }),
     });
 
+    // The listener moved on while this line was being fetched: stay silent.
+    // (A silent element is returned so callers do not fall back to the
+    // browser voice.)
+    if (myRun !== _run) return new Audio();
     if (!response.ok) return null;
 
     const blob = await response.blob();
+    if (myRun !== _run) return new Audio();
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     audio.volume = 1.0;
+    _currentTts = audio;
 
     // Pause background before speaking
     audioManager.pauseBackground();
@@ -39,7 +74,7 @@ export function speakBrowser(
     opts?.onEnd?.();
     return;
   }
-  window.speechSynthesis.cancel();
+  stopAllSpeech();
 
   // Pause background before speaking
   audioManager.pauseBackground();
@@ -134,7 +169,8 @@ export function stopClip(): void {
 
 export function playClip(src: string, onEnd?: () => void): Promise<boolean> {
   return new Promise((resolve) => {
-    stopClip();
+    stopAllSpeech();
+    const myRun = _run;
     const audio = new Audio(src);
     audio.volume = 1.0;
     let settled = false;
@@ -145,6 +181,7 @@ export function playClip(src: string, onEnd?: () => void): Promise<boolean> {
       if (!settled) { settled = true; resolve(ok); }
     };
     audio.oncanplay = () => {
+      if (myRun !== _run) { if (!settled) { settled = true; resolve(true); } return; }
       audioManager.pauseBackground();
       _currentClip = audio;
       audio.play().then(() => { if (!settled) { settled = true; resolve(true); } }).catch(() => finish(false));

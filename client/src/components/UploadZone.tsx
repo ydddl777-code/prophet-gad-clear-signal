@@ -11,22 +11,14 @@ import { Upload, Music } from "lucide-react";
 import { PaywallGate } from "@/components/PaywallGate";
 import { motion } from "framer-motion";
 
-// ── Minimum listening duration ────────────────────────────────────────────────
-// The song plays while it is measured: at least 45s, scaled up to 25% of the
-// track's total length for longer songs, but never more than 120s (2 minutes)
-// so nobody waits forever on a long track.
-const MIN_LISTEN_SECONDS = DEFAULT_MIN_LISTEN_SECONDS; // 45s floor
-const MAX_LISTEN_SECONDS = 120; // 2 minute cap
+// ── How long the measuring screen stays up ───────────────────────────────────
+// The server measures the WHOLE song, start to finish. The result is shown as
+// soon as that is done, but never sooner than this floor, so a short file does
+// not flash a result in a few seconds. Nothing is held back after that.
+const MIN_LISTEN_SECONDS = DEFAULT_MIN_LISTEN_SECONDS;
 
-function getMinListenDurationMs(trackDurationSeconds: number | null): number {
-  if (!trackDurationSeconds || !isFinite(trackDurationSeconds) || trackDurationSeconds <= 0) {
-    // Duration unknown — fall back to the floor rather than guessing.
-    return MIN_LISTEN_SECONDS * 1000;
-  }
-  const scaled = trackDurationSeconds * 0.25;
-  const bounded = Math.min(MAX_LISTEN_SECONDS, Math.max(MIN_LISTEN_SECONDS, scaled));
-  return bounded * 1000;
-}
+// The server accepts files up to this size.
+const MAX_FILE_MB = 50;
 
 // Reads a track's duration from its audio metadata (HTML5 Audio element),
 // resolving null if it can't be determined so callers can fall back to the floor.
@@ -54,6 +46,11 @@ function probeAudioDurationSeconds(url: string): Promise<number | null> {
 
 const SERVICE_DOWN_MESSAGE =
   "The analysis service is not available right now. Please try again in a few minutes.";
+const TOO_LARGE_MESSAGE = `That file is larger than ${MAX_FILE_MB} MB. Please use an MP3 or a shorter file.`;
+const BUSY_MESSAGE =
+  "Another song is being measured right now. Please wait a minute and try again.";
+const UNREADABLE_MESSAGE =
+  "That file could not be read as audio. Please try an MP3, WAV, M4A or FLAC file.";
 
 // Each upload gets a number, so a result that arrives after the listener has
 // gone back and started again is never shown against the wrong song.
@@ -86,6 +83,10 @@ export function UploadZone() {
         setNotice("That file looks empty. Please choose a real audio file to analyze.");
         return;
       }
+      if (file.size > MAX_FILE_MB * 1024 * 1024) {
+        setNotice(TOO_LARGE_MESSAGE);
+        return;
+      }
       setNotice("");
       setServiceNotice("");
       if (isTrialExhausted()) { setPaywallOpen(true); return; }
@@ -94,6 +95,7 @@ export function UploadZone() {
       setSongFileName(file.name);
       const objectUrl = URL.createObjectURL(file);
       setAudioFileUrl(objectUrl);
+      setMinListenSeconds(MIN_LISTEN_SECONDS);
       setPhase("listening");
 
       const formData = new FormData();
@@ -101,13 +103,10 @@ export function UploadZone() {
 
       const listeningStart = Date.now();
 
-      // Kick off the real track-duration probe alongside the analysis request
-      // so we don't add extra sequential delay — both run concurrently.
-      const durationPromise = probeAudioDurationSeconds(objectUrl);
-
       // The result comes from the server's measurement of this file, or not at
       // all. There is no stand-in result.
       let result: ClearSignalResult | null = null;
+      let failMessage = SERVICE_DOWN_MESSAGE;
       try {
         const response = await fetch("/api/analyze", {
           method: "POST",
@@ -116,6 +115,12 @@ export function UploadZone() {
         if (response.ok) {
           const data: unknown = await response.json();
           if (isClearSignalResult(data)) result = data;
+        } else if (response.status === 413) {
+          failMessage = TOO_LARGE_MESSAGE;
+        } else if (response.status === 429) {
+          failMessage = BUSY_MESSAGE;
+        } else if (response.status === 422) {
+          failMessage = UNREADABLE_MESSAGE;
         }
       } catch {
         result = null;
@@ -129,7 +134,7 @@ export function UploadZone() {
         if (stillThisRun()) {
           setAudioFileUrl(null);
           setSongFileName("");
-          setServiceNotice(SERVICE_DOWN_MESSAGE);
+          setServiceNotice(failMessage);
           setPhase("main");
         }
         return;
@@ -139,9 +144,7 @@ export function UploadZone() {
       decrementTrial();
       if (run === currentRun) setResult(result);
 
-      const trackDurationSeconds = await durationPromise;
-      const minListenDurationMs = getMinListenDurationMs(trackDurationSeconds);
-      if (stillThisRun()) setMinListenSeconds(minListenDurationMs / 1000);
+      const minListenDurationMs = MIN_LISTEN_SECONDS * 1000;
 
       const elapsed = Date.now() - listeningStart;
       const remaining = minListenDurationMs - elapsed;
@@ -311,7 +314,7 @@ export function UploadZone() {
               ...or drop your audio file here
             </p>
             <p className="text-xs" style={{ fontSize: 14, margin: 0, color: "hsl(222, 10%, 36%)" }}>
-              MP3, WAV, M4A, FLAC accepted
+              MP3, WAV, M4A, FLAC accepted, up to {MAX_FILE_MB} MB
             </p>
             <input
               ref={fileInputRef}

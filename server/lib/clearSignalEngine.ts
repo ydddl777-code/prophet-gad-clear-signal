@@ -16,7 +16,7 @@ function engineHeaders(): Record<string, string> {
 }
 
 const BANDS = ["CLEAR", "WORTH ATTENTION", "SEVERAL FLAGS"] as const;
-const ANALYZE_TIMEOUT_MS = 120_000;
+const ANALYZE_TIMEOUT_MS = 240_000;
 const HEALTH_TIMEOUT_MS = 2_000;
 
 export type Measure = { label: string; score: number; detail: string };

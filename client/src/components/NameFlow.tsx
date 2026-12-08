@@ -22,6 +22,8 @@ export function NameFlow() {
 
   const handleContinue = async () => {
     const name = nameInput.trim();
+    // Change page first (that stops Huldah's guide), then speak.
+    setPhase("main");
     if (name) {
       setUserName(name);
       if (voiceEnabled) {
@@ -36,16 +38,15 @@ export function NameFlow() {
         });
       }
     }
-    setPhase("main");
   };
 
   const handleSkip = () => {
+    setPhase("main");
     if (voiceEnabled) {
       playClip(VOICE_CLIPS.huldahUpload).then((ok) => {
         if (!ok) speakHuldah("Welcome. Upload a song and Clear Signal will measure it.");
       });
     }
-    setPhase("main");
   };
 
   if (phase !== "name") return null;

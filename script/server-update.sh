@@ -27,6 +27,11 @@ for c in gad huldah; do
 done
 rm -f /tmp/cs_voice
 
+say "5. Analyzer test (a plain repeating tone should be flagged as repetitive)"
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=220:duration=60" -f lavfi -i "sine=frequency=330:duration=60" -filter_complex amix=inputs=2 /tmp/cs_test.wav
+curl -s -m 120 -F "audio=@/tmp/cs_test.wav" http://127.0.0.1:3001/api/analyze | cut -c1-900; echo
+rm -f /tmp/cs_test.wav
+
 say "FINISHED"
 }
 main </dev/null 2>&1

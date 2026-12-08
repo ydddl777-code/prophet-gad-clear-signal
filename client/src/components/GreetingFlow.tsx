@@ -48,16 +48,34 @@ export function GreetingFlow() {
   const { phase, setPhase, voiceEnabled } = useAppState();
   const [hasGreeted, setHasGreeted] = useState(false);
 
+  // Prophet Gad's recorded welcome starts when the landing page opens.
+  // Browsers do not let a page make sound until the visitor has clicked or
+  // tapped somewhere, so if the first try is blocked, the welcome starts on
+  // the visitor's first click or tap on this page instead.
   useEffect(() => {
-    if (phase === "greeting" && !hasGreeted) {
-      setHasGreeted(true);
-      if (voiceEnabled)
-        setTimeout(async () => {
-          // Canon entrance: Prophet Gad's welcome (HeyGen render); Huldah TTS as fallback.
-          const ok = await playClip(VOICE_CLIPS.gadWelcome);
-          if (!ok) speakHuldah(HULDAH_GREETING);
-        }, 2000);
-    }
+    if (phase !== "greeting" || hasGreeted || !voiceEnabled) return;
+    setHasGreeted(true);
+
+    const onLanding = () => useAppState.getState().phase === "greeting";
+    let waitingForTap = false;
+    const onFirstTap = () => {
+      waitingForTap = false;
+      if (onLanding()) playClip(VOICE_CLIPS.gadWelcome);
+    };
+
+    const timer = setTimeout(async () => {
+      if (!onLanding()) return;
+      const ok = await playClip(VOICE_CLIPS.gadWelcome);
+      if (!ok && onLanding()) {
+        waitingForTap = true;
+        document.addEventListener("pointerdown", onFirstTap, { once: true });
+      }
+    }, 1200);
+
+    return () => {
+      clearTimeout(timer);
+      if (waitingForTap) document.removeEventListener("pointerdown", onFirstTap);
+    };
   }, [phase, voiceEnabled, hasGreeted]);
 
   if (phase !== "greeting") return null;

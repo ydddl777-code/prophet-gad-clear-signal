@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { stopAllSpeech } from "@/lib/tts";
 
 export type AgeMode = "kid" | "teen" | "adult" | null;
 export type AppPhase = "greeting" | "name" | "main" | "listening" | "result";
@@ -73,11 +74,9 @@ export function isClearSignalResult(data: unknown): data is ClearSignalResult {
 }
 
 // ── Minimum listening duration ────────────────────────────────────────────────
-// The song plays while it is measured: at least 45s, scaled
-// to 25% of the track's length for longer songs, capped at 120s so nobody
-// waits more than two minutes. Default (45) covers flows where the track's
-// duration isn't known yet (e.g. before audio metadata loads).
-export const DEFAULT_MIN_LISTEN_SECONDS = 45;
+// The whole song is measured on the server. The result shows as soon as that
+// is done, but never sooner than this many seconds.
+export const DEFAULT_MIN_LISTEN_SECONDS = 30;
 
 interface AppState {
   userName: string;
@@ -116,7 +115,11 @@ export const useAppState = create<AppState>((set) => ({
   serviceNotice: "",
   setUserName: (name) => set({ userName: name }),
   setAgeMode: (mode) => set({ ageMode: mode, isKidMode: mode === "kid" }),
-  setPhase: (phase) => set({ phase }),
+  // Moving to another page always stops whoever was speaking.
+  setPhase: (phase) => {
+    stopAllSpeech();
+    set({ phase });
+  },
   setResult: (result) => set({ result }),
   setIsKidMode: (kid) => set({ isKidMode: kid }),
   setVoiceEnabled: (enabled) => set({ voiceEnabled: enabled }),

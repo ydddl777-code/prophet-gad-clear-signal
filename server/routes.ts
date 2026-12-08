@@ -20,20 +20,48 @@ export async function registerRoutes(
 
   // Real analysis only: the uploaded audio is measured by the acoustic engine.
   // If the engine cannot be reached we say so — we never invent a result.
-  app.post("/api/analyze", upload.single("audio"), async (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ error: "No audio file provided" });
-    }
-    try {
-      const result = await analyzeWithEngine(
-        req.file.buffer,
-        req.file.originalname,
-      );
-      res.json(result);
-    } catch (err) {
-      console.error("Analyze failed:", err);
-      res.status(502).json({ error: "analysis_unavailable" });
-    }
+  //
+  // The engine measures one song at a time. Songs that arrive while it is busy
+  // wait their turn here (a short line), instead of piling onto the engine and
+  // failing. If the line is already long, the visitor is told to try again.
+  let line: Promise<unknown> = Promise.resolve();
+  let waiting = 0;
+  const MAX_WAITING = 3;
+
+  const uploadOne = upload.single("audio");
+  app.post("/api/analyze", (req, res) => {
+    uploadOne(req, res, async (uploadErr: any) => {
+      if (uploadErr) {
+        if (uploadErr?.code === "LIMIT_FILE_SIZE") {
+          return res.status(413).json({ error: "file_too_large" });
+        }
+        console.error("Upload failed:", uploadErr);
+        return res.status(400).json({ error: "upload_failed" });
+      }
+      if (!req.file) {
+        return res.status(400).json({ error: "No audio file provided" });
+      }
+      if (waiting >= MAX_WAITING) {
+        return res.status(429).json({ error: "busy" });
+      }
+      waiting++;
+      const file = req.file;
+      const turn = line.then(() => analyzeWithEngine(file.buffer, file.originalname));
+      line = turn.catch(() => undefined);
+      try {
+        res.json(await turn);
+      } catch (err) {
+        console.error("Analyze failed:", err);
+        const text = String((err as Error)?.message || "");
+        // The engine answers 4xx when it cannot read the file as audio.
+        if (/engine responded 4\d\d/.test(text)) {
+          return res.status(422).json({ error: "unreadable_audio" });
+        }
+        res.status(502).json({ error: "analysis_unavailable" });
+      } finally {
+        waiting--;
+      }
+    });
   });
 
   app.post("/api/tts/:character", async (req, res) => {

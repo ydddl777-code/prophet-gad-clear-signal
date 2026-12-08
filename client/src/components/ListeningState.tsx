@@ -14,10 +14,13 @@ const STATUS_MESSAGES = [
   "Putting the measurements together...",
 ];
 
-// The visible timer mirrors the actual enforced minimum listening duration
-// (max(45s, 25% of track length), capped at 120s) set by UploadZone via
-// setMinListenSeconds, so the progress bar always finishes right as the
-// result becomes available.
+// The server measures the whole song, start to finish, faster than real time.
+// The bar below sweeps across the song's full length to show that. It moves
+// steadily while the measuring runs and reaches the end when the result is in.
+function clock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
 
 // A moving line shown while the song plays. It is decoration only: it is not
 // a reading of the song or of the listener.
@@ -52,7 +55,7 @@ function useWaveCanvas(
 
       offsetRef.current += 1.2;
 
-      const progress = elapsed / totalDuration;
+      const progress = Math.min(1, elapsed / totalDuration);
       const amp = h * 0.26 * (0.45 + progress * 0.55);
 
       ctx.beginPath();
@@ -92,6 +95,7 @@ export function ListeningState() {
   const { phase, songFileName, audioFileUrl, voiceEnabled, minListenSeconds, result } = useAppState();
   const totalDuration = minListenSeconds || DEFAULT_MIN_LISTEN_SECONDS;
   const [elapsed, setElapsed] = useState(0);
+  const [songSeconds, setSongSeconds] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -117,14 +121,12 @@ export function ListeningState() {
       audio.volume = 1.0;
       audio.loop = true;
       audioRef.current = audio;
+      audio.onloadedmetadata = () => {
+        if (isFinite(audio.duration) && audio.duration > 0) setSongSeconds(audio.duration);
+      };
       audio.play().catch(() => {});
 
-      const stopTimer = setTimeout(() => {
-        audio.pause();
-      }, totalDuration * 1000);
-
       return () => {
-        clearTimeout(stopTimer);
         audio.pause();
       };
     }
@@ -143,7 +145,7 @@ export function ListeningState() {
     }
 
     const interval = setInterval(() => {
-      setElapsed((prev) => Math.min(prev + 1, totalDuration));
+      setElapsed((prev) => prev + 1);
     }, 1000);
 
     return () => clearInterval(interval);
@@ -161,23 +163,27 @@ export function ListeningState() {
     if (
       phase === "listening" &&
       elapsed === 45 &&
+      !result &&
       voiceEnabled &&
       !hudlahSpokenRef.current
     ) {
       hudlahSpokenRef.current = true;
       speakHuldah("Your song is being measured. The results are almost ready.");
     }
-  }, [elapsed, phase, voiceEnabled]);
+  }, [elapsed, phase, voiceEnabled, result]);
 
   if (phase !== "listening") return null;
 
-  const progress = (elapsed / totalDuration) * 100;
-  const minutesLeft = Math.floor((totalDuration - elapsed) / 60);
-  const secondsLeft = (totalDuration - elapsed) % 60;
-  const timeLabel =
-    elapsed < totalDuration
-      ? `${minutesLeft}:${String(secondsLeft).padStart(2, "0")} remaining`
-      : "Almost done...";
+  // While the measuring runs the sweep moves steadily toward the end of the
+  // song without reaching it. Once the result is in, it runs to the end.
+  const working = 0.93 * (1 - Math.exp(-elapsed / 24));
+  const fraction = result
+    ? Math.max(working, Math.min(1, elapsed / totalDuration))
+    : working;
+  const progress = fraction * 100;
+  const timeLabel = songSeconds
+    ? `Listening: ${clock(fraction * songSeconds)} of ${clock(songSeconds)}`
+    : "Listening to the whole song...";
 
   return (
     <motion.div
@@ -261,16 +267,14 @@ export function ListeningState() {
         style={{ color: "hsl(222, 20%, 20%)" }}
         data-testid="text-status-message"
       >
-        {result
-          ? "The measuring is finished. Your results will show when the timer ends."
-          : STATUS_MESSAGES[statusIndex]}
+        {result ? "Preparing your report..." : STATUS_MESSAGES[statusIndex]}
       </motion.p>
 
       <p
         className="text-sm text-center"
         style={{ color: "hsl(222, 10%, 36%)" }}
       >
-        The moving line is decoration only. The measuring is done on your audio file.
+        The whole song is measured, start to finish. The computer listens faster than real time.
       </p>
     </motion.div>
   );
