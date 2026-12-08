@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "lucide-react";
 import { generateCertificate } from "@/lib/certificate";
 import { speakElevenLabs, speakBrowser } from "@/lib/tts";
+import { gadReading } from "@/lib/reading";
 
 const INK = "hsl(222, 20%, 15%)";
 const INK_SOFT = "hsl(222, 12%, 30%)";
@@ -104,11 +105,8 @@ export function VerdictDisplay() {
     hasSpoken.current = true;
 
     const timer = setTimeout(async () => {
-      const band = BAND_INFO[result.band];
-      const namePrefix = userName ? `${userName}. ` : "";
-      const text =
-        `${namePrefix}The result is: ${band.title}. ${band.sentence} ` +
-        `The signal score is ${clampScore(result.signalScore)} out of 100.`;
+      // Prophet Gad reads out the same words that are shown on the screen.
+      const text = gadReading(result, userName).join(" ");
 
       const elevenLabsAudio = await speakElevenLabs(text, "gad");
       if (elevenLabsAudio) {
@@ -218,6 +216,19 @@ export function VerdictDisplay() {
             A higher score means a clearer signal.
           </p>
         </div>
+      </div>
+
+      {/* Prophet Gad's reading — the same words he speaks */}
+      <div
+        style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 8 }}
+        data-testid="panel-gad-reading"
+      >
+        <p style={HEADING_STYLE}>Prophet Gad&rsquo;s reading</p>
+        {gadReading(result, userName).map((line, i) => (
+          <p key={i} style={{ margin: 0, fontSize: 17, lineHeight: 1.55, color: INK }}>
+            {line}
+          </p>
+        ))}
       </div>
 
       {/* The measurements */}
