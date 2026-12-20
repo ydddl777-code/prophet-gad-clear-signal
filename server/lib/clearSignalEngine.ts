@@ -45,12 +45,12 @@ export type Timeline = {
   windowStarts: number[];
   repetition: number[]; // 0..1, 1 = an almost exact repeat of sound heard elsewhere
   flatness: number[]; // 0..1, 1 = no rise and fall in loudness
-  lowEnd: number[]; // 0..1, share of energy under 60 hertz
+  lowEnd: number[]; // 0..1, share of energy between 20 and 60 hertz
   beatTimes: number[];
   moments: { repetition: Moment[]; flatness: Moment[]; lowEnd: Moment[] };
 };
 
-const MOMENT_WINDOWS = 3; // a "moment" is three windows long (about six seconds)
+const MOMENT_WINDOWS = 2; // a "moment" is two engine windows long (about eight seconds)
 
 // The three stretches where a measurement was strongest, not overlapping.
 // Pure arithmetic on the engine's own per-window numbers.

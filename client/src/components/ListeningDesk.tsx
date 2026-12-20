@@ -64,11 +64,19 @@ function shade(value: number): string {
 
 type Region = { start: number; end: number };
 
-const LANES: { key: "repetition" | "flatness" | "lowEnd"; label: string; darker: string }[] = [
-  { key: "repetition", label: "Repetition", darker: "darker means the sound repeats more closely" },
-  { key: "flatness", label: "Dynamics", darker: "darker means the loudness is flatter, with less rise and fall" },
-  { key: "lowEnd", label: "Low-end", darker: "darker means more deep bass, under 60 hertz" },
+// scale: the value at which a lane cell is fully dark. Low-end uses 0.4, the
+// same point where the Low-end score reaches zero.
+const LANES: { key: "repetition" | "flatness" | "lowEnd"; label: string; darker: string; scale: number }[] = [
+  { key: "repetition", label: "Repetition", darker: "darker means that stretch is closer to a copy of something heard earlier", scale: 1 },
+  { key: "flatness", label: "Dynamics", darker: "darker means the loudness is flatter, with less rise and fall", scale: 1 },
+  { key: "lowEnd", label: "Low-end", darker: "darker means more of the sound is deep bass, between 20 and 60 hertz", scale: 0.4 },
 ];
+
+function cellTitle(key: "repetition" | "flatness" | "lowEnd", v: number): string {
+  if (key === "lowEnd") return `${Math.round(v * 100)} percent deep bass`;
+  if (key === "repetition") return v >= 1 ? "a near-exact copy of earlier sound" : v >= 0.75 ? "a close repeat of earlier sound" : v > 0 ? "some likeness to earlier sound" : "no close repeat";
+  return v >= 0.75 ? "very flat loudness" : v >= 0.4 ? "some rise and fall" : "plenty of rise and fall";
+}
 
 const MOMENT_GROUPS: { key: "repetition" | "flatness" | "lowEnd"; title: string }[] = [
   { key: "repetition", title: "Most repetition" },
@@ -387,14 +395,14 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
                       return (
                         <span
                           key={i}
-                          title={`${formatTime(start)} to ${formatTime(end)}: ${Math.round(v * 100)} percent`}
+                          title={`${formatTime(start)} to ${formatTime(end)}: ${cellTitle(lane.key, v)}`}
                           style={{
                             position: "absolute",
                             top: 0,
                             bottom: 0,
                             left: `${(start / duration) * 100}%`,
                             width: `${((end - start) / duration) * 100 + 0.05}%`,
-                            background: shade(v),
+                            background: shade(v / lane.scale),
                           }}
                         />
                       );
@@ -464,7 +472,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }} data-testid="panel-strongest-moments">
             <p style={HEADING}>Strongest moments</p>
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: INK_SOFT }}>
-              For each measurement, the three places in the song where it was strongest. Press one to hear it.
+              For each measurement, the three stretches of the song where it was strongest. Press one to hear it.
             </p>
             {MOMENT_GROUPS.map((group) => (
               <div key={group.key}>

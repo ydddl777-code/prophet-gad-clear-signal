@@ -67,7 +67,7 @@ export type Timeline = {
   windowStarts: number[];
   repetition: number[]; // 0..1, 1 = an almost exact repeat of sound heard elsewhere
   flatness: number[]; // 0..1, 1 = no rise and fall in loudness
-  lowEnd: number[]; // 0..1, share of energy under 60 hertz
+  lowEnd: number[]; // 0..1, share of energy between 20 and 60 hertz
   beatTimes: number[];
   moments: { repetition: Moment[]; flatness: Moment[]; lowEnd: Moment[] };
 };
