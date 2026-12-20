@@ -13,6 +13,11 @@ say "2. Install and build (a few minutes)"
 cd "$APP" && npm install --no-audit --no-fund >/tmp/cs_npm.log 2>&1; echo "npm install exit: $?"
 npm run build >/tmp/cs_build.log 2>&1; echo "build exit: $?"; tail -2 /tmp/cs_build.log
 
+say "2b. Engine timeline (listening desk)"
+/opt/clearsignal/venv/bin/python "$APP/engine/install_timeline.py"
+systemctl restart clearsignal; sleep 4
+echo "engine: $(systemctl is-active clearsignal)"
+
 say "3. Restart"
 systemctl restart clearsignal-app; sleep 6
 echo "service: $(systemctl is-active clearsignal-app)"
@@ -29,7 +34,7 @@ rm -f /tmp/cs_voice
 
 say "5. Analyzer test (a plain repeating tone should be flagged as repetitive)"
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=220:duration=60" -f lavfi -i "sine=frequency=330:duration=60" -filter_complex amix=inputs=2 /tmp/cs_test.wav
-curl -s -m 120 -F "audio=@/tmp/cs_test.wav" http://127.0.0.1:3001/api/analyze | cut -c1-900; echo
+T0=$(date +%s); curl -s -m 240 -F "audio=@/tmp/cs_test.wav" http://127.0.0.1:3001/api/analyze | python3 -c "import json,sys; d=json.load(sys.stdin); t=d.get('timeline'); print('band:', d.get('band'), 'score:', d.get('signalScore'), 'timeline windows:', len(t['repetition']) if t else 'MISSING')"; echo "seconds: $(( $(date +%s) - T0 ))"
 rm -f /tmp/cs_test.wav
 
 say "FINISHED"

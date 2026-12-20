@@ -327,9 +327,10 @@ export default function About() {
               reflect one simple measure — harmony with heaven, music with nothing in it that offends
               or manipulates — and are provided for personal educational reference only. Clear Signal does
               not claim legal, scientific, or theological authority over any commercial music product.
-              All music remains the intellectual property of its respective owners. No personal data,
-              uploaded audio files, or listening history is stored, transmitted, or retained by this
-              application. Analysis is performed in-session only and discarded upon exit.
+              All music remains the intellectual property of its respective owners. To measure a song,
+              Clear Signal sends the audio file to its own measuring server. The file is measured and
+              then deleted straight away. No audio, results, personal data, or listening history is
+              kept, and nothing is shared with anyone else.
             </p>
             <p
               style={{

@@ -32,7 +32,93 @@ export type ClearSignalResult = {
   tempoBpm: number;
   key: string;
   mode: string;
+  // Moment-by-moment measurements, or null when the engine could not make
+  // them for this song (the website then says so; nothing is filled in).
+  timeline: Timeline | null;
 };
+
+export type Moment = { start: number; end: number; value: number };
+
+export type Timeline = {
+  durationSeconds: number;
+  windowSeconds: number;
+  windowStarts: number[];
+  repetition: number[]; // 0..1, 1 = an almost exact repeat of sound heard elsewhere
+  flatness: number[]; // 0..1, 1 = no rise and fall in loudness
+  lowEnd: number[]; // 0..1, share of energy between 20 and 60 hertz
+  beatTimes: number[];
+  moments: { repetition: Moment[]; flatness: Moment[]; lowEnd: Moment[] };
+};
+
+const MOMENT_WINDOWS = 2; // a "moment" is two engine windows long (about eight seconds)
+
+// The three stretches where a measurement was strongest, not overlapping.
+// Pure arithmetic on the engine's own per-window numbers.
+function strongestMoments(values: number[], starts: number[], windowSeconds: number, duration: number): Moment[] {
+  const n = values.length;
+  const len = Math.min(MOMENT_WINDOWS, n);
+  const spans: { i: number; avg: number }[] = [];
+  for (let i = 0; i + len <= n; i++) {
+    let sum = 0;
+    for (let k = i; k < i + len; k++) sum += values[k];
+    spans.push({ i, avg: sum / len });
+  }
+  spans.sort((a, b) => b.avg - a.avg);
+  const picked: { i: number; avg: number }[] = [];
+  for (const s of spans) {
+    if (picked.length === 3) break;
+    if (picked.every((p) => Math.abs(p.i - s.i) >= len)) picked.push(s);
+  }
+  return picked
+    .sort((a, b) => a.i - b.i)
+    .map((p) => ({
+      start: starts[p.i],
+      end: Math.min(duration, starts[p.i + len - 1] + windowSeconds),
+      value: Math.round(p.avg * 1000) / 1000,
+    }));
+}
+
+function numberList(v: unknown, min: number, max: number): number[] | null {
+  if (!Array.isArray(v)) return null;
+  const out: number[] = [];
+  for (const x of v) {
+    const n = Number(x);
+    if (!Number.isFinite(n) || n < min || n > max) return null;
+    out.push(n);
+  }
+  return out;
+}
+
+// Accepts the engine's timeline only if every part of it is present and
+// sensible. Otherwise returns null: no partial or patched-up timeline.
+function readTimeline(t: any): Timeline | null {
+  if (!t || typeof t !== "object") return null;
+  const duration = Number(t.durationSeconds);
+  const windowSeconds = Number(t.windowSeconds);
+  if (!(duration > 0) || !(windowSeconds > 0)) return null;
+  const starts = numberList(t.windowStarts, 0, duration);
+  const repetition = numberList(t.repetition, 0, 1);
+  const flatness = numberList(t.flatness, 0, 1);
+  const lowEnd = numberList(t.lowEnd, 0, 1);
+  const beatTimes = numberList(t.beatTimes ?? [], 0, duration + 1);
+  if (!starts || !repetition || !flatness || !lowEnd || !beatTimes) return null;
+  const n = starts.length;
+  if (n < 2 || repetition.length !== n || flatness.length !== n || lowEnd.length !== n) return null;
+  return {
+    durationSeconds: duration,
+    windowSeconds,
+    windowStarts: starts,
+    repetition,
+    flatness,
+    lowEnd,
+    beatTimes,
+    moments: {
+      repetition: strongestMoments(repetition, starts, windowSeconds, duration),
+      flatness: strongestMoments(flatness, starts, windowSeconds, duration),
+      lowEnd: strongestMoments(lowEnd, starts, windowSeconds, duration),
+    },
+  };
+}
 
 function clamp(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)));
@@ -44,6 +130,7 @@ type EngineResponse = {
   cautions: string[];
   notes: string[];
   metrics: Record<string, any>;
+  timeline?: unknown;
 };
 
 export async function analyzeWithEngine(
@@ -139,6 +226,7 @@ export async function analyzeWithEngine(
     tempoBpm: Number(m.tempo_bpm) || 0,
     key: m.key || "",
     mode: m.mode || "",
+    timeline: readTimeline(e.timeline),
   };
 }
 

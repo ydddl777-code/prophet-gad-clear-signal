@@ -131,7 +131,7 @@ export default function Home() {
               )}
             </AnimatePresence>
 
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 w-full max-w-lg">
+            <div className={`flex-1 flex flex-col items-center justify-center gap-4 w-full ${phase === "result" ? "max-w-3xl" : "max-w-lg"}`}>
               <GadCharacter />
 
               <motion.p
