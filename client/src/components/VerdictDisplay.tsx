@@ -7,6 +7,7 @@ import { RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "luc
 import { generateCertificate } from "@/lib/certificate";
 import { speakElevenLabs, speakBrowser } from "@/lib/tts";
 import { gadReading } from "@/lib/reading";
+import { ListeningDesk } from "@/components/ListeningDesk";
 
 const INK = "hsl(222, 20%, 15%)";
 const INK_SOFT = "hsl(222, 12%, 30%)";
@@ -155,7 +156,7 @@ export function VerdictDisplay() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
-      className="flex flex-col gap-5 w-full max-w-md mx-auto"
+      className="flex flex-col gap-5 w-full max-w-3xl mx-auto"
       style={{ alignSelf: "center" }}
       data-testid="panel-result"
     >
@@ -230,6 +231,9 @@ export function VerdictDisplay() {
           </p>
         ))}
       </div>
+
+      {/* The listening desk: waveform, lanes and strongest moments */}
+      <ListeningDesk result={result} />
 
       {/* The measurements */}
       <div style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 16 }}>

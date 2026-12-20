@@ -54,6 +54,22 @@ export type ClearSignalResult = {
   tempoBpm: number;
   key: string;
   mode: string;
+  // Moment-by-moment measurements from the engine, or null when it could not
+  // make them for this song.
+  timeline?: Timeline | null;
+};
+
+export type Moment = { start: number; end: number; value: number };
+
+export type Timeline = {
+  durationSeconds: number;
+  windowSeconds: number;
+  windowStarts: number[];
+  repetition: number[]; // 0..1, 1 = an almost exact repeat of sound heard elsewhere
+  flatness: number[]; // 0..1, 1 = no rise and fall in loudness
+  lowEnd: number[]; // 0..1, share of energy under 60 hertz
+  beatTimes: number[];
+  moments: { repetition: Moment[]; flatness: Moment[]; lowEnd: Moment[] };
 };
 
 const BANDS: Band[] = ["CLEAR", "WORTH ATTENTION", "SEVERAL FLAGS"];
