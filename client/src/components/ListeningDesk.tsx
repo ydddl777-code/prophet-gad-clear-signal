@@ -84,12 +84,15 @@ const MOMENT_GROUPS: { key: "repetition" | "flatness" | "lowEnd"; title: string 
   { key: "lowEnd", title: "Most deep bass" },
 ];
 
-// Peaks of the song for drawing, worked out in the browser from the file.
-function usePeaks(url: string | null, columns: number) {
+const PEAK_COLUMNS = 2400;
+
+// Peaks of the song for drawing, worked out once in the browser from the file.
+function usePeaks(url: string | null) {
+  const columns = PEAK_COLUMNS;
   const [peaks, setPeaks] = useState<Float32Array | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!url || columns <= 0) return;
+    if (!url) return;
     let cancelled = false;
     (async () => {
       try {
@@ -145,7 +148,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
   const dragRef = useRef<{ x0: number; moved: boolean } | null>(null);
   const [dragRegion, setDragRegion] = useState<Region | null>(null);
 
-  const { peaks, failed } = usePeaks(audioFileUrl, width > 0 ? Math.floor(width) : 0);
+  const { peaks, failed } = usePeaks(audioFileUrl);
 
   // The song player for this page. It stops whenever the page changes.
   useEffect(() => {
@@ -229,8 +232,12 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
     if (peaks) {
       const mid = h / 2;
       const playedX = duration > 0 ? (time / duration) * width : 0;
-      for (let x = 0; x < peaks.length; x++) {
-        const amp = Math.max(1, peaks[x] * (mid - 6));
+      for (let x = 0; x < width; x++) {
+        const from = Math.floor((x / width) * peaks.length);
+        const to = Math.max(from + 1, Math.floor(((x + 1) / width) * peaks.length));
+        let p = 0;
+        for (let k = from; k < to && k < peaks.length; k++) if (peaks[k] > p) p = peaks[k];
+        const amp = Math.max(1, p * (mid - 6));
         g.fillStyle = x < playedX ? WAVE_PLAYED : WAVE;
         g.fillRect(x, mid - amp, 1, amp * 2);
       }
