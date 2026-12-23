@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api";
 import { useCallback, useState, useRef } from "react";
 import {
   useAppState,
@@ -108,7 +109,7 @@ export function UploadZone() {
       let result: ClearSignalResult | null = null;
       let failMessage = SERVICE_DOWN_MESSAGE;
       try {
-        const response = await fetch("/api/analyze", {
+        const response = await fetch(apiUrl("/api/analyze"), {
           method: "POST",
           body: formData,
         });

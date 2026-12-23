@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/preview-api/:path*",
+      "destination": "http://167.88.38.209:3002/api/:path*"
+    }
+  ]
+}

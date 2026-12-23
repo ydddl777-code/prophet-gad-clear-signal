@@ -330,7 +330,9 @@ export default function About() {
               All music remains the intellectual property of its respective owners. To measure a song,
               Clear Signal sends the audio file to its own measuring server. The file is measured and
               then deleted straight away. No audio, results, personal data, or listening history is
-              kept, and nothing is shared with anyone else.
+              kept. Only if you press &ldquo;Split into parts&rdquo; is the song also sent to fal.ai, an
+              outside service that separates the voice from the music and writes down the words;
+              fal.ai deletes the song after one hour and the parts after one day.
             </p>
             <p
               style={{
