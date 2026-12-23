@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { speakHuldah, playClip, stopClip, VOICE_CLIPS } from "@/lib/tts";
 import { WaveBanner } from "@/components/WaveBanner";
 import { NavArrows } from "@/components/NavArrows";
+import { WelcomeVideos } from "@/components/WelcomeVideos";
 
 // Dec 7: carousel removed. One professional portrait of Prophet Gad.
 const GAD_PORTRAIT = "/images/gad-headshot.jpg";
@@ -318,6 +319,9 @@ export function GreetingFlow() {
           </PersonCard>
         </div>
 
+        {/* Dec 23: Prophet Gad's welcome and Prophetess Huldah's introduction */}
+        <WelcomeVideos />
+
         <WaveBanner maxWidth={1062} />
 
         <div
@@ -388,8 +392,8 @@ export function GreetingFlow() {
           }}
         >
           Clear Signal applies the same measurements to every song, across traditions, genres, and
-          nations. It reports measured facts about the sound. It does not judge the artist or the
-          message. Its visual world honors the ancient office of Prophet Gad while keeping the
+          nations. It reports measured facts about the sound and, when you split a song into its parts,
+          marks the words worth attention. It does not judge the artist. Its visual world honors the ancient office of Prophet Gad while keeping the
           analysis itself focused on measurable patterns in the sound.
         </p>
 

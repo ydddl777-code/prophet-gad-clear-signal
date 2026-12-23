@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { analyzeWithEngine, checkEngineHealth } from "./lib/clearSignalEngine";
+import { falConfigured } from "./lib/fal";
+import { getJob, runningJobs, startPartsJob } from "./lib/partsJobs";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -12,10 +14,65 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  const uploadOne = upload.single("audio");
+
   // Reports whether this server is up and whether the acoustic engine answers.
   app.get("/api/health", async (_req, res) => {
     const engine = await checkEngineHealth();
-    res.json({ ok: true, engine });
+    res.json({ ok: true, engine, parts: falConfigured() });
+  });
+
+  // ── Split into parts (fal.ai) ───────────────────────────────────────────
+  // Each split costs real money on the fal.ai account, so there are limits:
+  // a few per visitor per day, a cap for the whole site per day, and at most
+  // two running at once. The caps can be changed with PARTS_PER_VISITOR_DAY
+  // and PARTS_PER_DAY in the server's environment.
+  const perVisitor = Math.max(1, parseInt(process.env.PARTS_PER_VISITOR_DAY || "5", 10) || 5);
+  const perDay = Math.max(1, parseInt(process.env.PARTS_PER_DAY || "40", 10) || 40);
+  let dayKey = "";
+  let dayCount = 0;
+  const visitorCounts = new Map<string, number>();
+  const today = () => new Date().toISOString().slice(0, 10);
+  const visitorOf = (req: import("express").Request) =>
+    String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "")
+      .split(",")[0]
+      .trim();
+
+  app.post("/api/parts", (req, res) => {
+    uploadOne(req, res, async (uploadErr: any) => {
+      if (uploadErr) {
+        if (uploadErr?.code === "LIMIT_FILE_SIZE") {
+          return res.status(413).json({ error: "file_too_large" });
+        }
+        return res.status(400).json({ error: "upload_failed" });
+      }
+      if (!req.file) return res.status(400).json({ error: "No audio file provided" });
+      if (!falConfigured()) return res.status(503).json({ error: "not_configured" });
+
+      if (dayKey !== today()) {
+        dayKey = today();
+        dayCount = 0;
+        visitorCounts.clear();
+      }
+      const who = visitorOf(req);
+      if (dayCount >= perDay || (visitorCounts.get(who) || 0) >= perVisitor) {
+        return res.status(429).json({ error: "daily_limit" });
+      }
+      if (runningJobs() >= 2) return res.status(429).json({ error: "busy" });
+
+      dayCount++;
+      visitorCounts.set(who, (visitorCounts.get(who) || 0) + 1);
+      const seconds = parseFloat(String((req.body as any)?.seconds || "")) || undefined;
+      const job = startPartsJob(req.file.buffer, req.file.originalname, req.file.mimetype, seconds);
+      res.status(202).json({ id: job.id, stage: job.stage });
+    });
+  });
+
+  app.get("/api/parts/:id", (req, res) => {
+    const job = getJob(String(req.params.id));
+    if (!job) return res.status(404).json({ error: "not_found" });
+    res.set("Cache-Control", "no-store");
+    res.json(job);
   });
 
   // Real analysis only: the uploaded audio is measured by the acoustic engine.
@@ -28,7 +85,6 @@ export async function registerRoutes(
   let waiting = 0;
   const MAX_WAITING = 3;
 
-  const uploadOne = upload.single("audio");
   app.post("/api/analyze", (req, res) => {
     uploadOne(req, res, async (uploadErr: any) => {
       if (uploadErr) {

@@ -8,6 +8,7 @@ import { generateCertificate } from "@/lib/certificate";
 import { speakElevenLabs, speakBrowser } from "@/lib/tts";
 import { gadReading } from "@/lib/reading";
 import { ListeningDesk } from "@/components/ListeningDesk";
+import { PartsPanel } from "@/components/PartsPanel";
 
 const INK = "hsl(222, 20%, 15%)";
 const INK_SOFT = "hsl(222, 12%, 30%)";
@@ -234,6 +235,9 @@ export function VerdictDisplay() {
 
       {/* The listening desk: waveform, lanes and strongest moments */}
       <ListeningDesk result={result} />
+
+      {/* Split into parts: voice, music and the words */}
+      <PartsPanel />
 
       {/* The measurements */}
       <div style={{ ...CARD_STYLE, display: "flex", flexDirection: "column", gap: 16 }}>

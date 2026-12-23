@@ -94,7 +94,27 @@ export function isClearSignalResult(data: unknown): data is ClearSignalResult {
 // is done, but never sooner than this many seconds.
 export const DEFAULT_MIN_LISTEN_SECONDS = 30;
 
+// ── Split into parts and the words ─────────────────────────────────────────
+// What the server returns from /api/parts/:id. Kept with the song it belongs
+// to (songUrl), so a new song never shows the old song's parts or words.
+export type PartName = "vocals" | "drums" | "bass" | "other";
+export type WordLine = { start: number | null; end: number | null; text: string };
+export type WordFlag = { category: string; label: string; word: string; lineIndex: number };
+export type PartsJob = {
+  id: string;
+  stage: "sending" | "splitting" | "listening" | "done" | "failed";
+  error?: string;
+  parts?: Partial<Record<PartName, string>>;
+  lyrics?: { text: string; language: string | null; lines: WordLine[] };
+  words?: { flags: WordFlag[]; counts: Record<string, number>; total: number };
+  seconds?: number;
+  estimatedCostUsd?: number;
+  songUrl?: string;
+};
+
 interface AppState {
+  partsJob: PartsJob | null;
+  setPartsJob: (job: PartsJob | null) => void;
   userName: string;
   ageMode: AgeMode;
   phase: AppPhase;
@@ -119,6 +139,8 @@ interface AppState {
 }
 
 export const useAppState = create<AppState>((set) => ({
+  partsJob: null,
+  setPartsJob: (job) => set({ partsJob: job }),
   userName: "",
   ageMode: null,
   phase: "greeting",
@@ -140,7 +162,7 @@ export const useAppState = create<AppState>((set) => ({
   setIsKidMode: (kid) => set({ isKidMode: kid }),
   setVoiceEnabled: (enabled) => set({ voiceEnabled: enabled }),
   setSongFileName: (name) => set({ songFileName: name }),
-  setAudioFileUrl: (url) => set({ audioFileUrl: url }),
+  setAudioFileUrl: (url) => set({ audioFileUrl: url, partsJob: null }),
   setMinListenSeconds: (seconds) => set({ minListenSeconds: seconds }),
   setServiceNotice: (notice) => set({ serviceNotice: notice }),
   reset: () =>
@@ -152,7 +174,8 @@ export const useAppState = create<AppState>((set) => ({
       isKidMode: false,
       songFileName: "",
       audioFileUrl: null,
-          minListenSeconds: DEFAULT_MIN_LISTEN_SECONDS,
+      partsJob: null,
+      minListenSeconds: DEFAULT_MIN_LISTEN_SECONDS,
       serviceNotice: "",
     }),
 }));

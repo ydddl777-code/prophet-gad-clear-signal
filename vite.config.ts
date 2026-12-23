@@ -4,6 +4,10 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 export default defineConfig({
+  // A Vercel preview build talks to the preview server (see client/src/lib/api.ts).
+  define: {
+    __CS_PREVIEW__: JSON.stringify(process.env.VERCEL_ENV === "preview"),
+  },
   plugins: [
     react(),
     runtimeErrorOverlay(),
