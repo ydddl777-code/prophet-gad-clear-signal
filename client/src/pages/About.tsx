@@ -405,7 +405,7 @@ export default function About() {
             Return to Analysis
           </button>
           <p style={{ fontSize: 14, color: "hsl(222, 10%, 30%)", textAlign: "center", fontFamily: ARIAL, margin: 0 }}>
-            A product of Prophet Gad · Thread Bear Studio
+            Remnant Seed Labs
           </p>
         </motion.div>
       </main>

@@ -10,10 +10,10 @@ const GAD_PORTRAIT = "/images/gad-headshot.jpg";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 const BG_COLOR = "hsl(210, 20%, 98.5%)";
-const GOLD_DEEP = "hsl(42, 95%, 36%)";
-const GOLD_GRADIENT = "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))";
+const GOLD_DEEP = "#2f4a3a"; // Jan 1: calm green in place of gold
+const GOLD_GRADIENT = "linear-gradient(135deg, #3d6350, #2f4a3a)";
 const INK = "hsl(222, 20%, 12%)";
-const BURGUNDY = "hsl(352, 70%, 33%)";
+const BURGUNDY = "#3d5a48";
 
 const HULDAH_GREETING =
   "Friend... stranger... welcome. " +
@@ -30,8 +30,8 @@ const MARK_STYLE: import("react").CSSProperties = {
   height: 44,
   borderRadius: "50%",
   objectFit: "cover",
-  border: "2px solid hsl(42, 90%, 45%)",
-  boxShadow: "0 2px 10px rgba(184,134,11,0.28)",
+  border: "2px solid #9bb8a3",
+  boxShadow: "0 2px 10px rgba(47,74,58,0.28)",
   background: "#ffffff",
   display: "block",
 };
@@ -63,15 +63,15 @@ function PersonCard({
   return (
     <div
       style={{
-        flex: "1 1 420px",
-        maxWidth: 520,
+        flex: "1 1 300px",
+        maxWidth: 400,
         minWidth: 0,
         background: "#ffffff",
         border: "1px solid hsl(220, 15%, 88%)",
-        borderTop: "3px solid hsl(42, 95%, 42%)",
+        borderTop: "3px solid #4f7a5e",
         borderRadius: 8,
         overflow: "hidden",
-        boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+        boxShadow: "0 8px 28px rgba(47,74,58,0.16)",
       }}
       data-testid={testId}
     >
@@ -82,9 +82,9 @@ function PersonCard({
         data-testid={imageTestId}
         style={{
           width: "100%",
-          aspectRatio: "16 / 10",
+          aspectRatio: "1 / 1",
           objectFit: "cover",
-          objectPosition: "center 30%",
+          objectPosition: "center 20%",
           display: "block",
         }}
       />
@@ -175,13 +175,13 @@ export function GreetingFlow() {
           justifyContent: "space-between",
           alignItems: "center",
           padding: "10px 16px",
-          borderBottom: "2px solid hsl(42, 90%, 45%)",
+          borderBottom: "2px solid #9bb8a3",
           background: "rgba(255,255,255,0.96)",
           backdropFilter: "blur(8px)",
-          boxShadow: "0 2px 14px rgba(184,134,11,0.12)",
+          boxShadow: "0 2px 14px rgba(47,74,58,0.12)",
         }}
       >
-        <LionMark />
+        <div style={{ width: 44 }} />
 
         {/* Center block — title stays truly centered.
             Dec 7: the BETA badge is back beside the title until the real
@@ -199,7 +199,7 @@ export function GreetingFlow() {
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 color: GOLD_DEEP,
-                filter: "drop-shadow(0 1px 1px rgba(184,134,11,0.35))",
+                
                 margin: 0,
                 lineHeight: 1.1,
               }}
@@ -218,7 +218,7 @@ export function GreetingFlow() {
                 fontWeight: 800,
                 letterSpacing: "0.12em",
                 color: "#ffffff",
-                background: "hsl(352, 70%, 33%)",
+                background: "#4f7a5e",
                 borderRadius: 999,
                 padding: "2px 8px",
               }}
@@ -232,16 +232,16 @@ export function GreetingFlow() {
               fontWeight: 700,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              color: "hsl(352, 70%, 33%)",
+              color: "#4f7a5e",
               fontFamily: ARIAL,
               margin: "3px 0 0",
             }}
           >
-            Music Discernment · For All Nations
+            Remnant Seed Labs presents · Music Discernment
           </p>
         </div>
 
-        <BreastplateMark />
+        <div style={{ width: 44 }} />
       </div>
 
       <NavArrows onForward={() => { stopClip(); setPhase("name"); }} forwardLabel="Continue" />
@@ -259,7 +259,7 @@ export function GreetingFlow() {
           maxWidth: 1110,
           margin: "18px auto 28px",
           // thin gold line frame around the page content, as on the report
-          border: "1px solid hsl(42, 80%, 52%)",
+          border: "1px solid #cfdcc9",
           borderRadius: 10,
           background: "rgba(255,255,255,0.55)",
         }}
@@ -276,13 +276,13 @@ export function GreetingFlow() {
           }}
         >
           <PersonCard
-            image="/images/gad-office.jpg"
-            alt="Prophet Gad at his desk"
-            label="Prophet Gad — Founder"
+            image="/images/gad-avatar.jpg"
+            alt="AI Avatar Prophet Gad"
+            label="AI Avatar · Prophet Gad"
             testId="gad-bio-card"
             imageTestId="img-gad-portrait"
           >
-            &ldquo;I built Clear Signal for anyone who wants to know what a song is doing before
+            &ldquo;Clear Signal is for anyone who wants to know what a song is doing before
             it comes into the house. It measures the sound itself and reports what it finds. What
             you listen to remains your choice.&rdquo;
             <button
@@ -292,7 +292,7 @@ export function GreetingFlow() {
                 marginTop: 10,
                 background: "#ffffff",
                 color: GOLD_DEEP,
-                border: "1px solid hsl(42, 90%, 45%)",
+                border: "1px solid #9bb8a3",
                 borderRadius: 999,
                 padding: "6px 14px",
                 fontSize: 13,
@@ -308,9 +308,9 @@ export function GreetingFlow() {
           </PersonCard>
 
           <PersonCard
-            image="/images/huldah-office.jpg"
-            alt="Prophetess Huldah at her desk"
-            label="Prophetess Huldah — Your Guide"
+            image="/images/huldah-avatar.jpg"
+            alt="AI Avatar Prophetess Huldah"
+            label="AI Avatar · Prophetess Huldah"
             testId="huldah-greeting-card"
           >
             &ldquo;Welcome. You have arrived at Clear Signal, a place of discernment, not
@@ -326,10 +326,10 @@ export function GreetingFlow() {
             width: "100%",
             background: "#ffffff",
             border: "1px solid hsl(220, 15%, 88%)",
-            borderTop: "3px solid hsl(42, 95%, 42%)",
+            borderTop: "3px solid #4f7a5e",
             borderRadius: 8,
             padding: "16px 18px",
-            boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+            boxShadow: "0 8px 28px rgba(47,74,58,0.16)",
           }}
           data-testid="what-clear-signal-does"
         >
@@ -389,23 +389,22 @@ export function GreetingFlow() {
         >
           Clear Signal applies the same measurements to every song, across traditions, genres, and
           nations. It reports measured facts about the sound. It does not judge the artist or the
-          message. Its visual world honors the ancient office of Prophet Gad while keeping the
-          analysis itself focused on measurable patterns in the sound.
+          message.
         </p>
 
         <button
           onClick={() => setPhase("name")}
           style={{
             background: GOLD_GRADIENT,
-            color: "hsl(222, 30%, 8%)",
-            border: "1px solid hsl(42, 90%, 34%)",
+            color: "#ffffff",
+            border: "1px solid #2f4a3a",
             borderRadius: 6,
             padding: "12px 22px",
             fontSize: 15,
             fontWeight: 800,
             letterSpacing: "0.04em",
             cursor: "pointer",
-            boxShadow: "0 4px 16px rgba(184,134,11,0.35)",
+            boxShadow: "0 4px 16px rgba(47,74,58,0.35)",
           }}
           data-testid="button-start-greeting"
         >
