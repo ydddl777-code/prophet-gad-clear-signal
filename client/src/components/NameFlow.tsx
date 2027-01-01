@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppState } from "@/lib/appState";
 import { motion } from "framer-motion";
 import { speakHuldah, speakElevenLabs, speakBrowser, playClip, VOICE_CLIPS } from "@/lib/tts";
-import { NavArrows } from "@/components/NavArrows";
+import { PageNav } from "@/components/PageNav";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
@@ -64,12 +64,9 @@ export function NameFlow() {
         fontFamily: ARIAL,
       }}
     >
-      <NavArrows
-        onBack={() => setPhase("greeting")}
-        onForward={() => setPhase("main")}
-        backLabel="Back to welcome"
-        forwardLabel="Skip to the analysis"
-      />
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+        <PageNav onBack={() => setPhase("greeting")} />
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -87,9 +84,9 @@ export function NameFlow() {
 
         {/* Huldah label */}
         <p style={{
-          fontSize: 11,
+          fontSize: 16,
           fontWeight: 700,
-          letterSpacing: "0.28em",
+          letterSpacing: "0.08em",
           textTransform: "uppercase",
           color: "#2f4a3a",
           fontFamily: ARIAL,
@@ -101,11 +98,11 @@ export function NameFlow() {
 
         {/* Question */}
         <h2 style={{
-          fontSize: "clamp(1.15rem, 4vw, 1.5rem)",
+          fontSize: "clamp(1.6rem, 5vw, 2rem)",
           color: "#2f4a3a",
           fontFamily: ARIAL,
           fontWeight: 700,
-          letterSpacing: "0.04em",
+          letterSpacing: 0,
           margin: 0,
           textAlign: "center",
           lineHeight: 1.3,
@@ -114,19 +111,19 @@ export function NameFlow() {
         </h2>
 
         <p style={{
-          fontSize: 14,
-          lineHeight: 1.55,
+          fontSize: 19,
+          lineHeight: 1.5,
           textAlign: "center",
           color: "#3a5c47",
           fontFamily: ARIAL,
           margin: 0,
-          maxWidth: 280,
+          maxWidth: 360,
         }}>
           Share your name and we will put it on your results.
         </p>
 
         <p style={{
-          fontSize: 12,
+          fontSize: 17,
           color: "#3a5c47",
           fontFamily: ARIAL,
           margin: 0,
@@ -156,7 +153,7 @@ export function NameFlow() {
             borderRadius: 6,
             padding: "10px 16px",
             textAlign: "center",
-            fontSize: 15,
+            fontSize: 20,
             color: "#24382c",
             fontFamily: ARIAL,
             outline: "none",
@@ -173,13 +170,11 @@ export function NameFlow() {
             background: "#4f7a5e",
             color: "#ffffff",
             fontFamily: ARIAL,
-            fontSize: 14,
+            fontSize: 20,
             fontWeight: 700,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
             border: "1px solid #3a5c47",
-            borderRadius: 20,
-            padding: "0.55rem 2.4rem",
+            borderRadius: 999,
+            padding: "14px 44px",
             cursor: "pointer",
             boxShadow: "0 4px 14px rgba(47,74,58,0.32)",
           }}
@@ -199,7 +194,7 @@ export function NameFlow() {
             textDecoration: "underline",
             textDecorationColor: "#9bb8a3",
             fontFamily: ARIAL,
-            fontSize: 13,
+            fontSize: 18,
           }}
           data-testid="button-skip-name"
         >

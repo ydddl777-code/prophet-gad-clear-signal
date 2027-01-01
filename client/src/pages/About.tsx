@@ -2,7 +2,6 @@ import { useLocation } from "wouter";
 import { WaveBanner } from "@/components/WaveBanner";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   ExternalLink,
   AudioWaveform,
   BookOpen,
@@ -11,7 +10,7 @@ import {
   Globe,
   Drum,
 } from "lucide-react";
-import { NavArrows } from "@/components/NavArrows";
+import { PageNav } from "@/components/PageNav";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
@@ -106,44 +105,13 @@ export default function About() {
         background: "#f4f7f1",
         fontFamily: ARIAL,
         color: BODY,
-        overflowX: "hidden",
+        overflowX: "clip",
       }}
     >
       {/* Top bar */}
       <div style={{ height: 2, background: `linear-gradient(to right, transparent, ${MAIN}, transparent)` }} />
 
-      {/* Green brand arrows — in/out of the About page */}
-      <NavArrows
-        onBack={() => navigate("/")}
-        onForward={() => navigate("/")}
-        backLabel="Return to the analysis"
-        forwardLabel="Return to the analysis"
-      />
-
-      {/* Back button */}
-      <div style={{ padding: "14px 20px" }}>
-        <button
-          onClick={() => navigate("/")}
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            color: DIM,
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            fontSize: 14,
-            fontWeight: 700,
-            fontFamily: ARIAL,
-            letterSpacing: "0.06em",
-            padding: "4px 0",
-          }}
-          data-testid="button-back-about"
-        >
-          <ArrowLeft style={{ width: 15, height: 15 }} />
-          Return to Analysis
-        </button>
-      </div>
+      <PageNav onBack={() => navigate("/")} />
 
       {/* Hero */}
       <motion.header

@@ -13,21 +13,21 @@ export function ControlToggles() {
     backdropFilter: "blur(8px)",
     border: "1px solid #9bb8a3",
     borderRadius: 20,
-    padding: "6px 13px",
+    padding: "9px 18px",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
     gap: 6,
     fontFamily: ARIAL,
-    fontSize: 12,
+    fontSize: 16,
     fontWeight: 700,
-    letterSpacing: "0.06em",
+    letterSpacing: 0,
     whiteSpace: "nowrap" as const,
     boxShadow: "0 2px 10px rgba(79,122,94,0.18)",
   };
 
   return (
-    <div style={{ position: "fixed", top: 12, right: 12, zIndex: 40, display: "flex", gap: 6 }}>
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, padding: "16px 12px 0" }}>
       {/* About the Analysis */}
       <button
         onClick={() => navigate("/about")}
@@ -52,8 +52,8 @@ export function ControlToggles() {
         data-testid="button-voice-toggle"
       >
         {voiceEnabled
-          ? <Volume2 style={{ width: 12, height: 12 }} />
-          : <VolumeX  style={{ width: 12, height: 12 }} />
+          ? <Volume2 style={{ width: 18, height: 18 }} />
+          : <VolumeX  style={{ width: 18, height: 18 }} />
         }
         {voiceEnabled ? "Voices On" : "Voices Off"}
       </button>

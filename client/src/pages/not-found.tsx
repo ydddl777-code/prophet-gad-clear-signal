@@ -1,21 +1,16 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { useLocation } from "wouter";
+import { PageNav } from "@/components/PageNav";
 
 export default function NotFound() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-primary" />
-            <h1 className="text-2xl font-bold text-foreground">404 Page Not Found</h1>
-          </div>
+  const [, navigate] = useLocation();
 
-          <p className="mt-4 text-sm text-muted-foreground">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
+  return (
+    <div style={{ minHeight: "100vh", background: "#f4f7f1", fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif" }}>
+      <PageNav onBack={() => navigate("/")} />
+      <div style={{ padding: "18vh 24px 0", textAlign: "center", color: "#2f4a3a" }}>
+        <h1 style={{ margin: 0, fontSize: 34, fontWeight: 700 }}>This page isn't here</h1>
+        <p style={{ margin: "14px 0 0", fontSize: 21 }}>Press Home to return to the front page.</p>
+      </div>
     </div>
   );
 }

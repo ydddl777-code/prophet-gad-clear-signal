@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { useEffect } from "react";
 import { useAppState } from "@/lib/appState";
 import { GreetingFlow } from "@/components/GreetingFlow";
 import { NameFlow } from "@/components/NameFlow";
@@ -9,41 +8,40 @@ import { ListeningState } from "@/components/ListeningState";
 import { VerdictDisplay } from "@/components/VerdictDisplay";
 import { ScriptureDialog } from "@/components/ScriptureDialog";
 import { ControlToggles } from "@/components/ControlToggles";
-import { NavArrows } from "@/components/NavArrows";
+import { PageNav } from "@/components/PageNav";
 import { motion, AnimatePresence } from "framer-motion";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
 export default function Home() {
-  const { phase, setPhase, result } = useAppState();
-  const [, navigate] = useLocation();
-  const [gateMessage, setGateMessage] = useState("");
+  const { phase, setPhase } = useAppState();
   const showMainContent = phase === "main" || phase === "listening" || phase === "result";
 
-  useEffect(() => {
-    if (!gateMessage) return;
-    const timer = setTimeout(() => setGateMessage(""), 5000);
-    return () => clearTimeout(timer);
-  }, [gateMessage]);
-
+  // One step back. Used by the Back button on the page and by the browser's own.
   const goBack = () => {
-    if (phase === "main")           setPhase("name");
-    else if (phase === "listening") setPhase("main");
-    else if (phase === "result")    setPhase("main");
+    const now = useAppState.getState().phase;
+    if (now === "name") setPhase("greeting");
+    else if (now === "main") setPhase("name");
+    else if (now === "listening" || now === "result") setPhase("main");
   };
 
-  const goForward = () => {
-    if (phase === "main") {
-      // HARD GATE: no result without an actually submitted song.
-      setGateMessage("Please upload a song first — then the measuring can begin.");
-    } else if (phase === "listening") {
-      // Skipping the wait is allowed only once the real result has arrived.
-      if (result) setPhase("result");
-      else setGateMessage("Still measuring your song. One moment, please.");
-    } else if (phase === "result") {
-      navigate("/about");
-    }
-  };
+  // The steps share one address, so the browser's or phone's own Back button
+  // would leave the site. Past the front page we keep one extra history entry,
+  // and using it up means one step back instead.
+  useEffect(() => {
+    const armed = !!window.history.state?.clearSignalStep;
+    if (phase !== "greeting" && !armed) window.history.pushState({ clearSignalStep: true }, "");
+    if (phase === "greeting" && armed) window.history.back();
+  }, [phase]);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (window.location.pathname !== "/" || window.history.state?.clearSignalStep) return;
+      goBack();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   return (
     <div className="relative min-h-screen chamber-bg" style={{ fontFamily: ARIAL }}>
@@ -56,16 +54,9 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1 }}
-            className="relative z-10 flex flex-col items-center min-h-screen py-6 px-4"
+            className="relative z-10 flex flex-col items-center min-h-screen"
           >
-            <div className="w-full brand-bar h-0.5 absolute top-0 left-0 right-0 opacity-80" />
-
-            <NavArrows
-              onBack={goBack}
-              onForward={goForward}
-              backLabel="Go back"
-              forwardLabel={phase === "result" ? "About the analysis" : "Continue"}
-            />
+            <PageNav onBack={goBack} />
 
             <ControlToggles />
 
@@ -74,13 +65,13 @@ export default function Home() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.8 }}
-              className="text-center mt-10 mb-1"
+              className="text-center mt-6 mb-1 px-4"
             >
               <p
                 style={{
-                  fontSize: 15,
+                  fontSize: 18,
                   fontWeight: 700,
-                  letterSpacing: "0.16em",
+                  letterSpacing: "0.06em",
                   textTransform: "uppercase",
                   color: "#4f7a5e",
                   fontFamily: ARIAL,
@@ -91,47 +82,7 @@ export default function Home() {
               </p>
             </motion.div>
 
-            {/* Friendly gate message — shown when forward is pressed with no song */}
-            <AnimatePresence>
-              {gateMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  style={{
-                    position: "fixed",
-                    top: 64,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    zIndex: 90,
-                    background: "#ffffff",
-                    border: "2px solid #4f7a5e",
-                    borderRadius: 10,
-                    padding: "12px 20px",
-                    maxWidth: 420,
-                    width: "calc(100% - 40px)",
-                    boxShadow: "0 8px 28px rgba(47,74,58,0.20)",
-                  }}
-                  data-testid="text-gate-message"
-                >
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 15,
-                      lineHeight: 1.5,
-                      color: "#2f4a3a",
-                      fontFamily: ARIAL,
-                      textAlign: "center",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {gateMessage}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className={`flex-1 flex flex-col items-center justify-center gap-4 w-full ${phase === "result" ? "max-w-3xl" : "max-w-lg"}`}>
+            <div className={`flex-1 flex flex-col items-center justify-center gap-4 w-full px-4 pb-6 ${phase === "result" ? "max-w-3xl" : "max-w-lg"}`}>
               <GadCharacter />
 
               <motion.p
@@ -139,7 +90,7 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6, duration: 0.8 }}
                 style={{
-                  fontSize: 15,
+                  fontSize: 18,
                   fontStyle: "italic",
                   textAlign: "center",
                   color: "#3a5c47",
