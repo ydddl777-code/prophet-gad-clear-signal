@@ -168,6 +168,30 @@ export function GreetingFlow() {
           />
           <AvatarCard image="/images/huldah-avatar.jpg" name="Prophetess Huldah" testId="huldah-greeting-card" />
         </div>
+
+        <a
+          href="https://square.link/u/CBQCQPfp"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: "inline-block",
+            marginTop: 56,
+            background: "#4f7a5e",
+            color: "#ffffff",
+            borderRadius: 999,
+            padding: "20px 48px",
+            fontFamily: ARIAL,
+            fontSize: 24,
+            lineHeight: 1.33,
+            fontWeight: 700,
+            textAlign: "center",
+            textDecoration: "none",
+            boxShadow: "0 4px 14px rgba(47,74,58,0.30)",
+          }}
+          data-testid="link-support"
+        >
+          Support the Outreach
+        </a>
       </main>
 
       <footer
