@@ -120,7 +120,7 @@ export function ScriptureDialog() {
           >
             Historical office. Disciplined sound. Clear signal.
             <br />
-            The full teaching is given in Prophet Gad\u2019s published volumes \u2014 the analysis here applies the same criteria to every nation.
+            The full teaching is given in Prophet Gad’s published volumes — the analysis here applies the same criteria to every nation.
           </p>
         </div>
       </DialogContent>
