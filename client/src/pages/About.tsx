@@ -15,12 +15,12 @@ import { NavArrows } from "@/components/NavArrows";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
-const GOLD    = "hsl(42, 95%, 36%)";
-const CRIMSON = "hsl(352, 70%, 33%)";
-const DIM     = "hsl(222, 10%, 30%)";
-const BODY    = "hsl(222, 20%, 15%)";
+const DEEP    = "#2f4a3a";
+const MAIN    = "#4f7a5e";
+const DIM     = "#3a5c47";
+const BODY    = "#24382c";
 const CARD_BG = "#ffffff";
-const BORDER  = "hsl(220, 15%, 88%)";
+const BORDER  = "#dfe8da";
 
 const CATEGORIES = [
   {
@@ -82,7 +82,7 @@ function Section({
           fontSize: 17,
           letterSpacing: "0.12em",
           textTransform: "uppercase",
-          color: CRIMSON,
+          color: MAIN,
           margin: "0 0 14px",
           paddingBottom: 8,
           borderBottom: `1px solid ${BORDER}`,
@@ -103,14 +103,14 @@ export default function About() {
     <div
       style={{
         minHeight: "100vh",
-        background: "hsl(210, 20%, 98.5%)",
+        background: "#f4f7f1",
         fontFamily: ARIAL,
         color: BODY,
         overflowX: "hidden",
       }}
     >
-      {/* Top crimson bar */}
-      <div style={{ height: 2, background: `linear-gradient(to right, transparent, ${CRIMSON}, transparent)` }} />
+      {/* Top bar */}
+      <div style={{ height: 2, background: `linear-gradient(to right, transparent, ${MAIN}, transparent)` }} />
 
       {/* Green brand arrows — in/out of the About page */}
       <NavArrows
@@ -165,7 +165,7 @@ export default function About() {
             fontWeight: 700,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
-            color: CRIMSON,
+            color: MAIN,
             fontFamily: ARIAL,
             margin: 0,
           }}
@@ -177,13 +177,12 @@ export default function About() {
             fontFamily: ARIAL,
             fontWeight: 800,
             fontSize: "clamp(24px, 5vw, 38px)",
-            background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
+            background: "linear-gradient(135deg, #4f7a5e, #2f4a3a)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
-            color: GOLD,
-            filter: "drop-shadow(0 1px 1px rgba(184,134,11,0.35))",
-            letterSpacing: "0.04em",
+            color: DEEP,
+                        letterSpacing: "0.04em",
             margin: 0,
             lineHeight: 1.2,
           }}
@@ -282,21 +281,21 @@ export default function About() {
                 style={{
                   background: CARD_BG,
                   border: `1px solid ${BORDER}`,
-                  borderTop: "3px solid hsl(42, 95%, 42%)",
+                  borderTop: "3px solid #4f7a5e",
                   borderRadius: 8,
                   padding: "16px 18px",
-                  boxShadow: "0 8px 28px rgba(184,134,11,0.14)",
+                  boxShadow: "0 8px 28px rgba(79,122,94,0.14)",
                 }}
                 data-testid={`card-category-${cat.title.replace(/\s+/g, "-").toLowerCase()}`}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                  <cat.icon style={{ width: 18, height: 18, color: GOLD, flexShrink: 0 }} strokeWidth={1.75} />
+                  <cat.icon style={{ width: 18, height: 18, color: DEEP, flexShrink: 0 }} strokeWidth={1.75} />
                   <h3
                     style={{
                       fontFamily: ARIAL,
                       fontWeight: 700,
                       fontSize: 14,
-                      color: GOLD,
+                      color: DEEP,
                       margin: 0,
                       letterSpacing: "0.06em",
                     }}
@@ -316,10 +315,10 @@ export default function About() {
             style={{
               background: "#ffffff",
               border: `1px solid ${BORDER}`,
-              borderLeft: "3px solid hsl(350, 72%, 42%)",
+              borderLeft: "3px solid #4f7a5e",
               borderRadius: 8,
               padding: "20px 22px",
-              boxShadow: "0 8px 28px rgba(184,134,11,0.12)",
+              boxShadow: "0 8px 28px rgba(79,122,94,0.12)",
             }}
           >
             <p style={{ fontSize: 15, lineHeight: 1.85, color: DIM, margin: 0 }}>
@@ -336,7 +335,7 @@ export default function About() {
               style={{
                 fontSize: 14,
                 fontStyle: "italic",
-                color: GOLD,
+                color: DEEP,
                 fontWeight: 700,
                 margin: "16px 0 0",
                 textAlign: "center",
@@ -375,7 +374,7 @@ export default function About() {
               gap: 6,
               fontSize: 14,
               fontWeight: 700,
-              color: GOLD,
+              color: DEEP,
               textDecoration: "underline",
               letterSpacing: "0.06em",
               fontFamily: ARIAL,
@@ -388,8 +387,8 @@ export default function About() {
           <button
             onClick={() => navigate("/")}
             style={{
-              background: "#059669",
-              border: `1px solid #047857`,
+              background: "#4f7a5e",
+              border: `1px solid #3a5c47`,
               borderRadius: 6,
               padding: "10px 26px",
               cursor: "pointer",
@@ -398,13 +397,13 @@ export default function About() {
               fontWeight: 700,
               fontFamily: ARIAL,
               letterSpacing: "0.08em",
-              boxShadow: "0 4px 14px rgba(5,150,105,0.32)",
+              boxShadow: "0 4px 14px rgba(47,74,58,0.32)",
             }}
             data-testid="button-return-analysis"
           >
             Return to Analysis
           </button>
-          <p style={{ fontSize: 14, color: "hsl(222, 10%, 30%)", textAlign: "center", fontFamily: ARIAL, margin: 0 }}>
+          <p style={{ fontSize: 14, color: "#3a5c47", textAlign: "center", fontFamily: ARIAL, margin: 0 }}>
             Remnant Seed Labs
           </p>
         </motion.div>

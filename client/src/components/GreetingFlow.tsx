@@ -9,10 +9,10 @@ import { NavArrows } from "@/components/NavArrows";
 const GAD_PORTRAIT = "/images/gad-headshot.jpg";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
-const BG_COLOR = "hsl(210, 20%, 98.5%)";
+const BG_COLOR = "#f4f7f1";
 const GOLD_DEEP = "#2f4a3a"; // Jan 1: calm green in place of gold
 const GOLD_GRADIENT = "linear-gradient(135deg, #3d6350, #2f4a3a)";
-const INK = "hsl(222, 20%, 12%)";
+const INK = "#24382c";
 const BURGUNDY = "#3d5a48";
 
 const HULDAH_GREETING =
@@ -67,7 +67,7 @@ function PersonCard({
         maxWidth: 400,
         minWidth: 0,
         background: "#ffffff",
-        border: "1px solid hsl(220, 15%, 88%)",
+        border: "1px solid #dfe8da",
         borderTop: "3px solid #4f7a5e",
         borderRadius: 8,
         overflow: "hidden",
@@ -159,9 +159,9 @@ export function GreetingFlow() {
       style={{
         background: BG_COLOR,
         backgroundImage: `
-          radial-gradient(ellipse at 20% 20%, rgba(212,160,23,0.07) 0%, transparent 60%),
-          radial-gradient(ellipse at 80% 80%, rgba(5,150,105,0.05) 0%, transparent 55%),
-          radial-gradient(ellipse at 50% 100%, rgba(212,160,23,0.06) 0%, transparent 50%)
+          radial-gradient(ellipse at 20% 20%, rgba(79,122,94,0.07) 0%, transparent 60%),
+          radial-gradient(ellipse at 80% 80%, rgba(47,74,58,0.05) 0%, transparent 55%),
+          radial-gradient(ellipse at 50% 100%, rgba(79,122,94,0.06) 0%, transparent 50%)
         `,
         fontFamily: ARIAL,
       }}
@@ -325,7 +325,7 @@ export function GreetingFlow() {
             maxWidth: 760,
             width: "100%",
             background: "#ffffff",
-            border: "1px solid hsl(220, 15%, 88%)",
+            border: "1px solid #dfe8da",
             borderTop: "3px solid #4f7a5e",
             borderRadius: 8,
             padding: "16px 18px",

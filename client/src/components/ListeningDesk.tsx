@@ -10,19 +10,19 @@ import { useAppState } from "@/lib/appState";
 import { stopAllSpeech } from "@/lib/tts";
 import { audioManager } from "@/lib/audioManager";
 
-const INK = "hsl(222, 20%, 15%)";
-const INK_SOFT = "hsl(222, 12%, 30%)";
-const WAVE = "hsl(212, 28%, 42%)";
-const WAVE_PLAYED = "hsl(212, 38%, 26%)";
-const CRIMSON = "#8B0000";
-const GOLD = "#C9A84C";
-const RULE = "hsl(220, 15%, 82%)";
+const INK = "#24382c";
+const INK_SOFT = "#3a5c47";
+const WAVE = "#9bb8a3";
+const WAVE_PLAYED = "#4f7a5e";
+const PLAYHEAD = "#2f4a3a";
+const EDGE = "#9bb8a3";
+const RULE = "#cfdcc9";
 
 const CARD = {
   background: "#ffffff",
-  border: "1px solid hsl(220, 15%, 88%)",
+  border: "1px solid #dfe8da",
   borderRadius: 8,
-  boxShadow: "0 8px 28px rgba(184,134,11,0.12)",
+  boxShadow: "0 8px 28px rgba(79,122,94,0.12)",
   padding: 20,
   textAlign: "left" as const,
 };
@@ -59,7 +59,7 @@ export function formatTime(seconds: number): string {
 // One hue only: light for "little", dark for "a lot".
 function shade(value: number): string {
   const v = Math.max(0, Math.min(1, value));
-  return `hsl(212, 40%, ${Math.round(97 - v * 70)}%)`;
+  return `hsl(143, 23%, ${Math.round(95 - v * 70)}%)`;
 }
 
 type Region = { start: number; end: number };
@@ -223,9 +223,9 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
     if (sel && duration > 0) {
       const x0 = (sel.start / duration) * width;
       const x1 = (sel.end / duration) * width;
-      g.fillStyle = "rgba(201,168,76,0.22)";
+      g.fillStyle = "rgba(79,122,94,0.22)";
       g.fillRect(x0, 0, x1 - x0, h);
-      g.fillStyle = GOLD;
+      g.fillStyle = EDGE;
       g.fillRect(x0, 0, 2, h);
       g.fillRect(x1 - 2, 0, 2, h);
     }
@@ -244,7 +244,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
     }
     if (duration > 0) {
       const px = (time / duration) * width;
-      g.fillStyle = CRIMSON;
+      g.fillStyle = PLAYHEAD;
       g.fillRect(Math.max(0, px - 1), 0, 3, h);
     }
   }, [peaks, width, time, region, dragRegion, duration]);
@@ -350,7 +350,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
       </div>
 
       {!timeline && (
-        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: CRIMSON }} data-testid="text-timeline-missing">
+        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: PLAYHEAD }} data-testid="text-timeline-missing">
           The moment-by-moment measurements could not be made for this song, so the timeline cannot be shown.
           The scores below are still the full measurements of the song.
         </p>
@@ -360,7 +360,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
         <>
           <div ref={wrapRef} style={{ width: "100%" }}>
             {failed && (
-              <p style={{ margin: "0 0 8px", fontSize: 16, color: CRIMSON }}>
+              <p style={{ margin: "0 0 8px", fontSize: 16, color: PLAYHEAD }}>
                 This browser could not draw the waveform for this file. The lanes and the player below still work.
               </p>
             )}
@@ -414,7 +414,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
                         />
                       );
                     })}
-                    <span style={{ position: "absolute", top: 0, bottom: 0, width: 2, background: CRIMSON, left: `${(time / duration) * 100}%` }} />
+                    <span style={{ position: "absolute", top: 0, bottom: 0, width: 2, background: PLAYHEAD, left: `${(time / duration) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -445,8 +445,8 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
                 ...BIG_BUTTON,
                 opacity: region ? 1 : 0.45,
                 cursor: region ? "pointer" : "not-allowed",
-                borderColor: loop ? GOLD : INK,
-                background: loop ? "hsl(43, 60%, 92%)" : "#fff",
+                borderColor: loop ? EDGE : INK,
+                background: loop ? "#eef3ea" : "#fff",
               }}
               disabled={!region}
               aria-pressed={loop}
@@ -489,7 +489,7 @@ export function ListeningDesk({ result }: { result: ClearSignalResult }) {
                     <button
                       key={i}
                       type="button"
-                      style={{ ...BIG_BUTTON, fontSize: 17, borderColor: GOLD }}
+                      style={{ ...BIG_BUTTON, fontSize: 17, borderColor: EDGE }}
                       onClick={() => playMoment(m)}
                       data-testid={`button-moment-${group.key}-${i}`}
                     >
@@ -515,8 +515,8 @@ function Chip({ label, value }: { label: string; value: string }) {
         alignItems: "baseline",
         padding: "6px 12px",
         borderRadius: 999,
-        border: `1px solid ${GOLD}`,
-        background: "hsl(43, 60%, 97%)",
+        border: `1px solid ${EDGE}`,
+        background: "#f4f7f1",
         fontSize: 16,
         color: INK,
       }}

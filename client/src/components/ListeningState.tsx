@@ -60,7 +60,7 @@ function useWaveCanvas(
 
       ctx.beginPath();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(5, 150, 105, 0.6)";
+      ctx.strokeStyle = "rgba(47,74,58,0.6)";
       for (let x = 0; x <= w; x += 1) {
         const wave1 = Math.sin((x + offsetRef.current) * 0.045) * amp;
         const wave2 = Math.sin((x + offsetRef.current * 0.7) * 0.0675) * amp * 0.4;
@@ -73,9 +73,9 @@ function useWaveCanvas(
 
       const scanX = (offsetRef.current * 1.5) % w;
       const gradient = ctx.createLinearGradient(scanX - 30, 0, scanX + 30, 0);
-      gradient.addColorStop(0, "rgba(184,134,11,0)");
-      gradient.addColorStop(0.5, "rgba(184,134,11,0.07)");
-      gradient.addColorStop(1, "rgba(184,134,11,0)");
+      gradient.addColorStop(0, "rgba(79,122,94,0)");
+      gradient.addColorStop(0.5, "rgba(79,122,94,0.07)");
+      gradient.addColorStop(1, "rgba(79,122,94,0)");
       ctx.fillStyle = gradient;
       ctx.fillRect(scanX - 30, 0, 60, h);
 
@@ -194,7 +194,7 @@ export function ListeningState() {
       <div className="flex flex-col items-center gap-1">
         <p
           className="font-serif text-xl tracking-wide"
-          style={{ color: "hsl(42, 95%, 34%)", fontWeight: 700 }}
+          style={{ color: "#2f4a3a", fontWeight: 700 }}
           data-testid="text-listening"
         >
           Measuring the sound.
@@ -222,13 +222,13 @@ export function ListeningState() {
       <div className="w-full max-w-[260px] flex flex-col items-center gap-2">
         <div
           className="w-full h-1 rounded-full"
-          style={{ background: "hsl(220, 15%, 90%)" }}
+          style={{ background: "#dfe8da" }}
         >
           <motion.div
             className="h-full rounded-full"
             style={{
-              background: "linear-gradient(90deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
-              boxShadow: "0 0 8px rgba(184,134,11,0.45)",
+              background: "linear-gradient(90deg, #9bb8a3, #4f7a5e)",
+              boxShadow: "0 0 8px rgba(79,122,94,0.45)",
             }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.5 }}
@@ -236,7 +236,7 @@ export function ListeningState() {
         </div>
         <p
           className="text-base tabular-nums"
-          style={{ color: "hsl(222, 10%, 34%)" }}
+          style={{ color: "#3a5c47" }}
           data-testid="text-timer"
         >
           {timeLabel}
@@ -247,10 +247,10 @@ export function ListeningState() {
         className="w-full relative rounded-md overflow-hidden"
         style={{
           height: "90px",
-          border: "1px solid hsl(220, 15%, 88%)",
-          borderTop: "2px solid #059669",
+          border: "1px solid #dfe8da",
+          borderTop: "2px solid #4f7a5e",
           background: "#ffffff",
-          boxShadow: "0 8px 24px rgba(5,150,105,0.12)",
+          boxShadow: "0 8px 24px rgba(47,74,58,0.12)",
         }}
         data-testid="wave-canvas"
       >
@@ -264,7 +264,7 @@ export function ListeningState() {
         exit={{ opacity: 0, y: -6 }}
         transition={{ duration: 0.6 }}
         className="text-base text-center"
-        style={{ color: "hsl(222, 20%, 20%)" }}
+        style={{ color: "#24382c" }}
         data-testid="text-status-message"
       >
         {result && fraction > 0.9 ? "Preparing your report..." : STATUS_MESSAGES[statusIndex]}
@@ -272,7 +272,7 @@ export function ListeningState() {
 
       <p
         className="text-sm text-center"
-        style={{ color: "hsl(222, 10%, 36%)" }}
+        style={{ color: "#3a5c47" }}
       >
         The whole song is measured, start to finish. The computer listens faster than real time.
       </p>

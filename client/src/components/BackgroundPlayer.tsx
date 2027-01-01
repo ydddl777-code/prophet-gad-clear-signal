@@ -107,12 +107,12 @@ export function BackgroundPlayer() {
   }, []);
 
   const btn = (active = false): React.CSSProperties => ({
-    background: active ? "#047857" : "#059669",
-    border: "1px solid #047857", cursor: "pointer",
+    background: active ? "#3a5c47" : "#4f7a5e",
+    border: "1px solid #3a5c47", cursor: "pointer",
     padding: "6px 8px", borderRadius: "50%",
     color: "#ffffff",
     display: "flex", alignItems: "center", justifyContent: "center",
-    boxShadow: "0 2px 10px rgba(5,150,105,0.35)",
+    boxShadow: "0 2px 10px rgba(47,74,58,0.35)",
   });
 
   const isPlaying = status === "playing";
@@ -127,17 +127,17 @@ export function BackgroundPlayer() {
         position: "fixed", bottom: 16, right: 16, zIndex: 60,
         background: "#ffffff",
         backdropFilter: "blur(10px)",
-        border: `1px solid ${errMsg ? "hsl(350,72%,42%)" : "hsl(42, 85%, 50%)"}`,
+        border: `1px solid ${errMsg ? "hsl(350,72%,42%)" : "#9bb8a3"}`,
         borderRadius: 8, padding: "7px 10px",
         display: "flex", flexDirection: "column", gap: 4,
-        boxShadow: "0 8px 24px rgba(184,134,11,0.20)",
+        boxShadow: "0 8px 24px rgba(79,122,94,0.20)",
         fontFamily: ARIAL, maxWidth: 240,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         <span style={{
           fontSize: 11, fontWeight: 700, letterSpacing: "0.05em",
-          color: "hsl(222,20%,15%)", flex: 1,
+          color: "#24382c", flex: 1,
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
         }}
           data-testid="text-track-name"
@@ -145,11 +145,11 @@ export function BackgroundPlayer() {
           Thunder Road Gospel
         </span>
 
-        <div style={{ width: 1, height: 16, background: "hsl(42, 85%, 55%)", margin: "0 2px" }} />
+        <div style={{ width: 1, height: 16, background: "#9bb8a3", margin: "0 2px" }} />
 
         {isLoading ? (
           <div style={{ padding: "4px 7px" }}>
-            <Loader style={{ width: 16, height: 16, color: "#047857", animation: "spin 1s linear infinite" }} />
+            <Loader style={{ width: 16, height: 16, color: "#3a5c47", animation: "spin 1s linear infinite" }} />
           </div>
         ) : isPlaying ? (
           <button onClick={handlePause} style={btn(true)} title="Pause" data-testid="button-pause">
@@ -172,7 +172,7 @@ export function BackgroundPlayer() {
           <div style={{ display: "flex", alignItems: "flex-end", gap: 1.5, height: 14, marginLeft: 2 }}>
             {[0, 1, 2].map(i => (
               <motion.div key={i}
-                style={{ width: 2, borderRadius: 1, background: "linear-gradient(180deg, hsl(45,95%,50%), hsl(38,90%,42%))" }}
+                style={{ width: 2, borderRadius: 1, background: "linear-gradient(180deg, #9bb8a3, #4f7a5e)" }}
                 animate={{ height: ["3px","12px","5px","10px","3px"] }}
                 transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }}
               />

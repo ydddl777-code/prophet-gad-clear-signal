@@ -58,7 +58,7 @@ export default function Home() {
             transition={{ duration: 1 }}
             className="relative z-10 flex flex-col items-center min-h-screen py-6 px-4"
           >
-            <div className="w-full crimson-bar h-0.5 absolute top-0 left-0 right-0 opacity-80" />
+            <div className="w-full brand-bar h-0.5 absolute top-0 left-0 right-0 opacity-80" />
 
             <NavArrows
               onBack={goBack}
@@ -82,7 +82,7 @@ export default function Home() {
                   fontWeight: 700,
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
-                  color: "hsl(350, 72%, 36%)",
+                  color: "#4f7a5e",
                   fontFamily: ARIAL,
                 }}
                 data-testid="text-subheader"
@@ -105,12 +105,12 @@ export default function Home() {
                     transform: "translateX(-50%)",
                     zIndex: 90,
                     background: "#ffffff",
-                    border: "2px solid #059669",
+                    border: "2px solid #4f7a5e",
                     borderRadius: 10,
                     padding: "12px 20px",
                     maxWidth: 420,
                     width: "calc(100% - 40px)",
-                    boxShadow: "0 8px 28px rgba(5,150,105,0.20)",
+                    boxShadow: "0 8px 28px rgba(47,74,58,0.20)",
                   }}
                   data-testid="text-gate-message"
                 >
@@ -119,7 +119,7 @@ export default function Home() {
                       margin: 0,
                       fontSize: 15,
                       lineHeight: 1.5,
-                      color: "hsl(161, 84%, 16%)",
+                      color: "#2f4a3a",
                       fontFamily: ARIAL,
                       textAlign: "center",
                       fontWeight: 700,
@@ -142,7 +142,7 @@ export default function Home() {
                   fontSize: 15,
                   fontStyle: "italic",
                   textAlign: "center",
-                  color: "hsl(222, 10%, 34%)",
+                  color: "#3a5c47",
                   fontFamily: ARIAL,
                   margin: 0,
                 }}

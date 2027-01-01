@@ -3,12 +3,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
  * Green brand navigation arrows — v2 standard across all PG apps.
- * Big, plainly visible, emerald green, fixed mid-page on every screen.
+ * Big, plainly visible, brand green, fixed mid-page on every screen.
  * Left = back, right = forward. Never faded, never subtle.
  */
 
-const GREEN = "#059669"; // emerald-600 — "a nice cute green", 3.6:1 on white
-const GREEN_DARK = "#047857"; // emerald-700
+const GREEN = "#4f7a5e"; // main brand green
+const GREEN_DARK = "#3a5c47";
 
 const ARROW_BASE: CSSProperties = {
   position: "fixed",
@@ -25,7 +25,7 @@ const ARROW_BASE: CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   cursor: "pointer",
-  boxShadow: "0 4px 16px rgba(4, 120, 87, 0.35)",
+  boxShadow: "0 4px 16px rgba(47,74,58,0.35)",
   padding: 0,
 };
 

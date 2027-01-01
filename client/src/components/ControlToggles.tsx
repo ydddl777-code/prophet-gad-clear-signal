@@ -11,7 +11,7 @@ export function ControlToggles() {
   const pill: React.CSSProperties = {
     background: "rgba(255,255,255,0.96)",
     backdropFilter: "blur(8px)",
-    border: "1px solid hsl(42,80%,52%)",
+    border: "1px solid #9bb8a3",
     borderRadius: 20,
     padding: "6px 13px",
     cursor: "pointer",
@@ -23,7 +23,7 @@ export function ControlToggles() {
     fontWeight: 700,
     letterSpacing: "0.06em",
     whiteSpace: "nowrap" as const,
-    boxShadow: "0 2px 10px rgba(184,134,11,0.18)",
+    boxShadow: "0 2px 10px rgba(79,122,94,0.18)",
   };
 
   return (
@@ -31,7 +31,7 @@ export function ControlToggles() {
       {/* About the Analysis */}
       <button
         onClick={() => navigate("/about")}
-        style={{ ...pill, color: "hsl(42,95%,32%)" }}
+        style={{ ...pill, color: "#2f4a3a" }}
         data-testid="button-nav-about"
       >
         About the Analysis
@@ -42,11 +42,11 @@ export function ControlToggles() {
         onClick={() => setVoiceEnabled(!voiceEnabled)}
         style={{
           ...pill,
-          color: voiceEnabled ? "#047857" : "hsl(222,10%,36%)",
-          border: `1px solid ${voiceEnabled ? "#059669" : "hsl(220,15%,78%)"}`,
+          color: voiceEnabled ? "#3a5c47" : "#3a5c47",
+          border: `1px solid ${voiceEnabled ? "#4f7a5e" : "#cfdcc9"}`,
           boxShadow: voiceEnabled
-            ? "0 2px 10px rgba(5,150,105,0.20)"
-            : "0 2px 10px rgba(184,134,11,0.12)",
+            ? "0 2px 10px rgba(47,74,58,0.20)"
+            : "0 2px 10px rgba(79,122,94,0.12)",
         }}
         title={voiceEnabled ? "Turn voices off" : "Turn voices on"}
         data-testid="button-voice-toggle"

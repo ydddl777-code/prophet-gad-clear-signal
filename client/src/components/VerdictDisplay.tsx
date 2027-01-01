@@ -9,17 +9,17 @@ import { speakElevenLabs, speakBrowser } from "@/lib/tts";
 import { gadReading } from "@/lib/reading";
 import { ListeningDesk } from "@/components/ListeningDesk";
 
-const INK = "hsl(222, 20%, 15%)";
-const INK_SOFT = "hsl(222, 12%, 30%)";
-const TRACK = "hsl(220, 15%, 90%)";
+const INK = "#24382c";
+const INK_SOFT = "#3a5c47";
+const TRACK = "#dfe8da";
 // One calm colour for every measurement bar: a bar shows an amount, not a grade.
-const BAR = "hsl(200, 45%, 36%)";
+const BAR = "#4f7a5e";
 
 const CARD_STYLE = {
   background: "#ffffff",
-  border: "1px solid hsl(220, 15%, 88%)",
+  border: "1px solid #dfe8da",
   borderRadius: 8,
-  boxShadow: "0 8px 28px rgba(184,134,11,0.12)",
+  boxShadow: "0 8px 28px rgba(79,122,94,0.12)",
   padding: 20,
   textAlign: "left" as const,
 };
@@ -266,9 +266,9 @@ export function VerdictDisplay() {
           onClick={handleDownloadReport}
           className="text-base px-6 py-5 gap-2"
           style={{
-            background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
-            color: "hsl(222, 30%, 8%)",
-            border: "1px solid hsl(42, 90%, 34%)",
+            background: "linear-gradient(135deg, #4f7a5e, #2f4a3a)",
+            color: "#ffffff",
+            border: "1px solid #4f7a5e",
           }}
           data-testid="button-download-report"
         >
@@ -294,9 +294,9 @@ export function VerdictDisplay() {
         className="w-full rounded-md p-5 flex flex-col gap-3"
         style={{
           background: "#ffffff",
-          border: "1px solid hsl(220, 15%, 88%)",
-          borderTop: "3px solid hsl(42, 95%, 42%)",
-          boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+          border: "1px solid #dfe8da",
+          borderTop: "3px solid #4f7a5e",
+          boxShadow: "0 8px 28px rgba(79,122,94,0.16)",
           textAlign: "left",
         }}
         data-testid="panel-open-door"
@@ -309,7 +309,7 @@ export function VerdictDisplay() {
             fontWeight: 700,
             letterSpacing: "0.06em",
             textAlign: "center",
-            color: "hsl(42, 95%, 34%)",
+            color: "#2f4a3a",
           }}
         >
           The door is open
@@ -319,7 +319,7 @@ export function VerdictDisplay() {
             margin: "4px 0 0",
             fontSize: 14,
             textAlign: "center",
-            color: "hsl(222, 10%, 36%)",
+            color: "#3a5c47",
           }}
         >
           These rooms open in a new tab &mdash; Clear Signal stays right here for you.
@@ -335,24 +335,24 @@ export function VerdictDisplay() {
             gap: 12,
             padding: "12px 14px",
             borderRadius: 6,
-            background: "hsl(210, 20%, 98.5%)",
-            border: "1px solid hsl(220, 15%, 90%)",
-            borderLeft: "3px solid #059669",
+            background: "#f4f7f1",
+            border: "1px solid #dfe8da",
+            borderLeft: "3px solid #4f7a5e",
             textDecoration: "none",
-            boxShadow: "0 2px 10px rgba(5,150,105,0.12)",
+            boxShadow: "0 2px 10px rgba(47,74,58,0.12)",
           }}
           data-testid="link-portal-pgfc"
         >
-          <HeartHandshake style={{ width: 22, height: 22, color: "#059669", flexShrink: 0 }} />
+          <HeartHandshake style={{ width: 22, height: 22, color: "#4f7a5e", flexShrink: 0 }} />
           <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "hsl(222, 20%, 15%)" }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "#24382c" }}>
               Want prayer? Talk to the prophet
             </span>
-            <span style={{ fontSize: 12, color: "hsl(222, 10%, 36%)" }}>
+            <span style={{ fontSize: 12, color: "#3a5c47" }}>
               Fervent Counsel · pgfc.ai
             </span>
           </span>
-          <ExternalLink style={{ width: 14, height: 14, color: "hsl(222, 10%, 38%)", marginLeft: "auto", flexShrink: 0 }} />
+          <ExternalLink style={{ width: 14, height: 14, color: "#3a5c47", marginLeft: "auto", flexShrink: 0 }} />
         </a>
         <a
           href="https://pgdd.ai"
@@ -365,24 +365,24 @@ export function VerdictDisplay() {
             gap: 12,
             padding: "12px 14px",
             borderRadius: 6,
-            background: "hsl(210, 20%, 98.5%)",
-            border: "1px solid hsl(220, 15%, 90%)",
-            borderLeft: "3px solid #059669",
+            background: "#f4f7f1",
+            border: "1px solid #dfe8da",
+            borderLeft: "3px solid #4f7a5e",
             textDecoration: "none",
-            boxShadow: "0 2px 10px rgba(5,150,105,0.12)",
+            boxShadow: "0 2px 10px rgba(47,74,58,0.12)",
           }}
           data-testid="link-portal-pgdd"
         >
-          <BookOpen style={{ width: 22, height: 22, color: "#059669", flexShrink: 0 }} />
+          <BookOpen style={{ width: 22, height: 22, color: "#4f7a5e", flexShrink: 0 }} />
           <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "hsl(222, 20%, 15%)" }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "#24382c" }}>
               Have a Bible question — any question?
             </span>
-            <span style={{ fontSize: 12, color: "hsl(222, 10%, 36%)" }}>
+            <span style={{ fontSize: 12, color: "#3a5c47" }}>
               Ask it · pgdd.ai
             </span>
           </span>
-          <ExternalLink style={{ width: 14, height: 14, color: "hsl(222, 10%, 38%)", marginLeft: "auto", flexShrink: 0 }} />
+          <ExternalLink style={{ width: 14, height: 14, color: "#3a5c47", marginLeft: "auto", flexShrink: 0 }} />
         </a>
       </motion.div>
     </motion.div>

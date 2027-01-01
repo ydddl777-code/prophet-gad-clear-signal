@@ -60,7 +60,7 @@ export function ScriptureDialog() {
         <Button
           size="icon"
           variant="ghost"
-          className="fixed bottom-4 left-4 z-40 text-amber-800"
+          className="fixed bottom-4 left-4 z-40 text-primary"
           data-testid="button-scripture-info"
         >
           <Info className="w-5 h-5" />
@@ -70,7 +70,7 @@ export function ScriptureDialog() {
         <DialogHeader>
           <DialogTitle
             className="font-serif text-xl"
-            style={{ color: "hsl(43, 89%, 30%)" }}
+            style={{ color: "#2f4a3a" }}
           >
             About Prophet Gad
           </DialogTitle>
@@ -80,7 +80,7 @@ export function ScriptureDialog() {
             <div key={section.title} className="flex flex-col gap-2">
               <h3
                 className="font-serif text-base font-bold tracking-wide"
-                style={{ color: "hsl(270, 40%, 40%)" }}
+                style={{ color: "#4f7a5e" }}
               >
                 {section.title}
               </h3>
@@ -89,7 +89,7 @@ export function ScriptureDialog() {
                 <div key={s.ref} className="flex flex-col gap-0.5">
                   <span
                     className="text-sm font-bold tracking-wide"
-                    style={{ color: "hsl(43, 89%, 28%)" }}
+                    style={{ color: "#4f7a5e" }}
                   >
                     {s.ref}
                   </span>
@@ -104,18 +104,18 @@ export function ScriptureDialog() {
 
               <p
                 className="text-[15px] italic leading-relaxed mt-1"
-                style={{ color: "hsl(30, 20%, 35%)" }}
+                style={{ color: "#3a5c47" }}
               >
                 {section.summary}
               </p>
 
-              <div className="w-full h-px bg-gradient-to-r from-transparent via-amber-600/20 to-transparent mt-1" />
+              <div className="w-full h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mt-1" />
             </div>
           ))}
 
           <p
             className="text-[15px] font-serif italic text-center leading-relaxed"
-            style={{ color: "hsl(270, 30%, 40%)" }}
+            style={{ color: "#3a5c47" }}
             data-testid="text-scripture-closing"
           >
             Historical office. Disciplined sound. Clear signal.

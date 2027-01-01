@@ -208,7 +208,7 @@ export function UploadZone() {
           textAlign: "center",
           fontSize: 17,
           margin: 0,
-          color: "hsl(222, 20%, 15%)",
+          color: "#24382c",
           fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
         }}
       >
@@ -224,10 +224,10 @@ export function UploadZone() {
             fontWeight: 700,
             lineHeight: 1.5,
             textAlign: "center",
-            color: "hsl(161, 84%, 16%)",
-            background: "hsl(152, 50%, 94%)",
-            border: "1px solid #059669",
-            boxShadow: "0 2px 10px rgba(5,150,105,0.14)",
+            color: "#2f4a3a",
+            background: "#eef3ea",
+            border: "1px solid #4f7a5e",
+            boxShadow: "0 2px 10px rgba(47,74,58,0.14)",
             borderRadius: 6,
             padding: "8px 12px",
           }}
@@ -243,8 +243,8 @@ export function UploadZone() {
           padding: 20,
           borderRadius: 6,
           background: "#ffffff",
-          border: "1px solid hsl(220, 15%, 88%)",
-          boxShadow: "0 8px 28px rgba(184,134,11,0.16)",
+          border: "1px solid #dfe8da",
+          boxShadow: "0 8px 28px rgba(79,122,94,0.16)",
         }}
       >
           <div
@@ -264,15 +264,15 @@ export function UploadZone() {
               alignItems: "center",
               gap: 14,
               borderColor: isDragging
-                ? "#059669"
-                : "hsl(42, 70%, 60%)",
-              background: isDragging ? "rgba(5, 150, 105, 0.06)" : "hsl(210, 20%, 98.5%)",
+                ? "#4f7a5e"
+                : "#9bb8a3",
+              background: isDragging ? "rgba(47,74,58,0.06)" : "#f4f7f1",
             }}
             data-testid="upload-zone"
           >
             <div
               className="flex items-center gap-3"
-              style={{ display: "flex", alignItems: "center", gap: 12, color: "hsl(42, 95%, 38%)" }}
+              style={{ display: "flex", alignItems: "center", gap: 12, color: "#4f7a5e" }}
             >
               <Upload className="w-5 h-5" style={{ width: 22, height: 22 }} />
               <Music className="w-5 h-5" style={{ width: 22, height: 22 }} />
@@ -286,9 +286,9 @@ export function UploadZone() {
                 openFilePicker();
               }}
               style={{
-                background: "#059669",
+                background: "#4f7a5e",
                 color: "#ffffff",
-                border: "1px solid #047857",
+                border: "1px solid #3a5c47",
                 borderRadius: 8,
                 padding: "13px 26px",
                 fontSize: 16,
@@ -299,7 +299,7 @@ export function UploadZone() {
                 display: "flex",
                 alignItems: "center",
                 gap: 10,
-                boxShadow: "0 4px 16px rgba(5,150,105,0.35)",
+                boxShadow: "0 4px 16px rgba(47,74,58,0.35)",
               }}
               data-testid="button-upload-file"
             >
@@ -309,11 +309,11 @@ export function UploadZone() {
 
             <p
               className="font-serif text-center text-sm"
-              style={{ textAlign: "center", fontSize: 15, margin: 0, color: "hsl(222, 12%, 30%)" }}
+              style={{ textAlign: "center", fontSize: 15, margin: 0, color: "#3a5c47" }}
             >
               ...or drop your audio file here
             </p>
-            <p className="text-xs" style={{ fontSize: 14, margin: 0, color: "hsl(222, 10%, 36%)" }}>
+            <p className="text-xs" style={{ fontSize: 14, margin: 0, color: "#3a5c47" }}>
               MP3, WAV, M4A, FLAC accepted, up to {MAX_FILE_MB} MB
             </p>
             <input
@@ -333,7 +333,7 @@ export function UploadZone() {
             fontSize: 15,
             lineHeight: 1.5,
             textAlign: "center",
-            color: "hsl(222, 12%, 30%)",
+            color: "#3a5c47",
           }}
           data-testid="text-link-note"
         >

@@ -55,11 +55,11 @@ export function NameFlow() {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{
-        background: "hsl(210, 20%, 98.5%)",
+        background: "#f4f7f1",
         backgroundImage: `
-          radial-gradient(ellipse at 30% 30%, rgba(212,160,23,0.07) 0%, transparent 60%),
-          radial-gradient(ellipse at 75% 70%, rgba(5,150,105,0.05) 0%, transparent 55%),
-          radial-gradient(ellipse at 50% 100%, rgba(212,160,23,0.06) 0%, transparent 50%)
+          radial-gradient(ellipse at 30% 30%, rgba(79,122,94,0.07) 0%, transparent 60%),
+          radial-gradient(ellipse at 75% 70%, rgba(47,74,58,0.05) 0%, transparent 55%),
+          radial-gradient(ellipse at 50% 100%, rgba(79,122,94,0.06) 0%, transparent 50%)
         `,
         fontFamily: ARIAL,
       }}
@@ -77,12 +77,12 @@ export function NameFlow() {
         transition={{ duration: 0.5 }}
         className="flex flex-col items-center gap-5 max-w-sm w-full px-6"
       >
-        {/* Gold accent line */}
+        {/* Accent line */}
         <div style={{
           width: 48,
           height: 2,
           borderRadius: 1,
-          background: "linear-gradient(90deg, transparent, hsl(42,95%,45%), transparent)",
+          background: "linear-gradient(90deg, transparent, #4f7a5e, transparent)",
         }} />
 
         {/* Huldah label */}
@@ -91,7 +91,7 @@ export function NameFlow() {
           fontWeight: 700,
           letterSpacing: "0.28em",
           textTransform: "uppercase",
-          color: "hsl(42, 95%, 34%)",
+          color: "#2f4a3a",
           fontFamily: ARIAL,
           margin: 0,
           textAlign: "center",
@@ -102,7 +102,7 @@ export function NameFlow() {
         {/* Question */}
         <h2 style={{
           fontSize: "clamp(1.15rem, 4vw, 1.5rem)",
-          color: "hsl(42, 95%, 34%)",
+          color: "#2f4a3a",
           fontFamily: ARIAL,
           fontWeight: 700,
           letterSpacing: "0.04em",
@@ -117,7 +117,7 @@ export function NameFlow() {
           fontSize: 14,
           lineHeight: 1.55,
           textAlign: "center",
-          color: "hsl(222, 12%, 28%)",
+          color: "#3a5c47",
           fontFamily: ARIAL,
           margin: 0,
           maxWidth: 280,
@@ -127,7 +127,7 @@ export function NameFlow() {
 
         <p style={{
           fontSize: 12,
-          color: "hsl(222, 10%, 36%)",
+          color: "#3a5c47",
           fontFamily: ARIAL,
           margin: 0,
           textAlign: "center",
@@ -139,7 +139,7 @@ export function NameFlow() {
         <div style={{
           width: "100%",
           height: 1,
-          background: "linear-gradient(90deg, transparent, rgba(212,160,23,0.5), transparent)",
+          background: "linear-gradient(90deg, transparent, rgba(79,122,94,0.5), transparent)",
         }} />
 
         {/* Input */}
@@ -152,15 +152,15 @@ export function NameFlow() {
           style={{
             width: "100%",
             background: "#ffffff",
-            border: "1px solid hsl(220, 15%, 84%)",
+            border: "1px solid #cfdcc9",
             borderRadius: 6,
             padding: "10px 16px",
             textAlign: "center",
             fontSize: 15,
-            color: "hsl(222, 20%, 12%)",
+            color: "#24382c",
             fontFamily: ARIAL,
             outline: "none",
-            boxShadow: "0 2px 10px rgba(184,134,11,0.10)",
+            boxShadow: "0 2px 10px rgba(79,122,94,0.10)",
           }}
           autoFocus
           data-testid="input-name"
@@ -170,18 +170,18 @@ export function NameFlow() {
         <button
           onClick={handleContinue}
           style={{
-            background: "#059669",
+            background: "#4f7a5e",
             color: "#ffffff",
             fontFamily: ARIAL,
             fontSize: 14,
             fontWeight: 700,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
-            border: "1px solid #047857",
+            border: "1px solid #3a5c47",
             borderRadius: 20,
             padding: "0.55rem 2.4rem",
             cursor: "pointer",
-            boxShadow: "0 4px 14px rgba(5,150,105,0.32)",
+            boxShadow: "0 4px 14px rgba(47,74,58,0.32)",
           }}
           data-testid="button-continue"
         >
@@ -192,12 +192,12 @@ export function NameFlow() {
         <button
           onClick={handleSkip}
           style={{
-            color: "hsl(222, 10%, 36%)",
+            color: "#3a5c47",
             background: "none",
             border: "none",
             cursor: "pointer",
             textDecoration: "underline",
-            textDecorationColor: "hsl(222, 10%, 60%)",
+            textDecorationColor: "#9bb8a3",
             fontFamily: ARIAL,
             fontSize: 13,
           }}

@@ -11,7 +11,7 @@ export function ClearSignalBanner() {
     <div
       className="relative px-6 py-1.5 rounded-sm"
       style={{
-        border: `1px solid ${band ? band.border : "hsl(40, 15%, 78%)"}`,
+        border: `1px solid ${band ? band.border : "#cfdcc9"}`,
         background: "#ffffff",
       }}
       data-testid="banner-clear-signal"

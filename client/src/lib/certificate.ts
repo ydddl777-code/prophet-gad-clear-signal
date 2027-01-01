@@ -4,11 +4,11 @@ import { BAND_INFO, RESULT_FOOTNOTE } from "@/lib/bands";
 
 type RGB = [number, number, number];
 
-const GOLD: RGB = [184, 155, 40];
-const INK: RGB = [45, 50, 62];
-const SOFT: RGB = [95, 100, 112];
-const BAR: RGB = [50, 110, 133];
-const TRACK: RGB = [226, 229, 234];
+const GREEN: RGB = [79, 122, 94];
+const INK: RGB = [36, 56, 44];
+const SOFT: RGB = [58, 92, 71];
+const BAR: RGB = [79, 122, 94];
+const TRACK: RGB = [223, 232, 218];
 
 // The built-in PDF fonts only cover basic Latin, so swap the few typographic
 // characters that can appear in the text for plain ones.
@@ -52,7 +52,7 @@ function build(userName: string, result: ClearSignalResult, k: number, fs: numbe
   const frame = () => {
     doc.setFillColor(255, 255, 255);
     doc.rect(0, 0, pageWidth, pageHeight, "F");
-    doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+    doc.setDrawColor(GREEN[0], GREEN[1], GREEN[2]);
     doc.setLineWidth(0.6);
     doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
     doc.setFont("helvetica", "normal");
@@ -86,14 +86,14 @@ function build(userName: string, result: ClearSignalResult, k: number, fs: numbe
   // ── Header ──────────────────────────────────────────────────────────────
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+  doc.setTextColor(GREEN[0], GREEN[1], GREEN[2]);
   centredSpaced("CLEAR SIGNAL", 22, 1);
 
   doc.setFontSize(22);
   doc.setTextColor(INK[0], INK[1], INK[2]);
   doc.text("Analysis Report", pageWidth / 2, 32, { align: "center" });
 
-  doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+  doc.setDrawColor(GREEN[0], GREEN[1], GREEN[2]);
   doc.setLineWidth(0.3);
   doc.line(left, 36.5, right, 36.5);
 

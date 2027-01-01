@@ -3,8 +3,8 @@ import { motion } from "framer-motion";
 import { resetTrial, TRIAL_LIMIT } from "@/lib/appState";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
-const GOLD = "hsl(42, 95%, 34%)";
-const CRIMSON = "hsl(350, 72%, 38%)";
+const DEEP = "#2f4a3a";
+const ERROR = "hsl(350, 72%, 38%)";
 
 const EMAIL_KEY = "cs_email_submitted";
 
@@ -67,8 +67,8 @@ export function PaywallGate({ onClose }: Props) {
         transition={{ duration: 0.5 }}
         style={{
           background: "#ffffff",
-          border: `1px solid hsl(220, 15%, 88%)`,
-          borderTop: "3px solid hsl(42, 95%, 42%)",
+          border: `1px solid #dfe8da`,
+          borderTop: "3px solid #4f7a5e",
           borderRadius: 12,
           padding: "36px 32px",
           maxWidth: 400,
@@ -77,29 +77,29 @@ export function PaywallGate({ onClose }: Props) {
           flexDirection: "column",
           alignItems: "center",
           gap: 18,
-          boxShadow: "0 20px 60px rgba(184,134,11,0.22)",
+          boxShadow: "0 20px 60px rgba(79,122,94,0.22)",
           textAlign: "center",
         }}
       >
-        {/* Gold accent */}
+        {/* Accent */}
         <div style={{
           width: 52,
           height: 2,
           borderRadius: 1,
-          background: "linear-gradient(90deg, transparent, hsl(43,89%,38%), transparent)",
+          background: "linear-gradient(90deg, transparent, #4f7a5e, transparent)",
         }} />
 
         {/* Icon */}
         <div style={{ fontSize: 36 }}>
           <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-            <circle cx="22" cy="22" r="21" stroke="hsl(43,60%,50%)" strokeWidth="1.5" fill="hsl(43,60%,96%)" />
-            <path d="M22 10 L32 16 V26 Q22 36 12 26 V16 Z" fill="hsl(43,60%,88%)" stroke="hsl(43,80%,36%)" strokeWidth="1.2" />
-            <rect x="16" y="16.5" width="4" height="3" rx="0.5" fill="hsl(0,68%,52%)" opacity="0.9" />
-            <rect x="20.5" y="16.5" width="3" height="3" rx="0.5" fill="hsl(120,52%,44%)" opacity="0.9" />
-            <rect x="24" y="16.5" width="4" height="3" rx="0.5" fill="hsl(200,70%,54%)" opacity="0.9" />
-            <rect x="16" y="20.5" width="4" height="3" rx="0.5" fill="hsl(43,80%,52%)" opacity="0.9" />
-            <rect x="20.5" y="20.5" width="3" height="3" rx="0.5" fill="hsl(270,55%,56%)" opacity="0.9" />
-            <rect x="24" y="20.5" width="4" height="3" rx="0.5" fill="hsl(30,78%,54%)" opacity="0.9" />
+            <circle cx="22" cy="22" r="21" stroke="#9bb8a3" strokeWidth="1.5" fill="#f4f7f1" />
+            <path d="M22 10 L32 16 V26 Q22 36 12 26 V16 Z" fill="#dfe8da" stroke="#4f7a5e" strokeWidth="1.2" />
+            <rect x="16" y="16.5" width="4" height="3" rx="0.5" fill="#3a5c47" opacity="0.9" />
+            <rect x="20.5" y="16.5" width="3" height="3" rx="0.5" fill="#9bb8a3" opacity="0.9" />
+            <rect x="24" y="16.5" width="4" height="3" rx="0.5" fill="#4f7a5e" opacity="0.9" />
+            <rect x="16" y="20.5" width="4" height="3" rx="0.5" fill="#9bb8a3" opacity="0.9" />
+            <rect x="20.5" y="20.5" width="3" height="3" rx="0.5" fill="#4f7a5e" opacity="0.9" />
+            <rect x="24" y="20.5" width="4" height="3" rx="0.5" fill="#3a5c47" opacity="0.9" />
           </svg>
         </div>
 
@@ -108,7 +108,7 @@ export function PaywallGate({ onClose }: Props) {
           fontFamily: ARIAL,
           fontWeight: 800,
           fontSize: 20,
-          color: GOLD,
+          color: DEEP,
           letterSpacing: "0.04em",
           margin: 0,
           lineHeight: 1.25,
@@ -119,7 +119,7 @@ export function PaywallGate({ onClose }: Props) {
         <p style={{
           fontSize: 14,
           lineHeight: 1.75,
-          color: "hsl(222, 12%, 28%)",
+          color: "#3a5c47",
           margin: 0,
           maxWidth: 320,
         }}>
@@ -129,7 +129,7 @@ export function PaywallGate({ onClose }: Props) {
         </p>
 
         {/* Divider */}
-        <div style={{ width: "100%", height: 1, background: "linear-gradient(90deg, transparent, rgba(184,134,11,0.4), transparent)" }} />
+        <div style={{ width: "100%", height: 1, background: "linear-gradient(90deg, transparent, rgba(79,122,94,0.4), transparent)" }} />
 
         {submitted ? (
           /* Unlocked state */
@@ -138,27 +138,27 @@ export function PaywallGate({ onClose }: Props) {
             animate={{ opacity: 1, scale: 1 }}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}
           >
-            <p style={{ fontSize: 15, fontWeight: 700, color: GOLD, margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 15, fontWeight: 700, color: DEEP, margin: 0, letterSpacing: "0.04em" }}>
               Welcome to the Remnant.
             </p>
-            <p style={{ fontSize: 13, color: "hsl(222,12%,28%)", margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 13, color: "#3a5c47", margin: 0, lineHeight: 1.6 }}>
               Your next {TRIAL_LIMIT} analyses are unlocked. The Prophet is ready.
             </p>
             <button
               onClick={handleUnlock}
               style={{
-                background: "#059669",
+                background: "#4f7a5e",
                 color: "#ffffff",
                 fontFamily: ARIAL,
                 fontSize: 13,
                 fontWeight: 700,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                border: "1px solid #047857",
+                border: "1px solid #3a5c47",
                 borderRadius: 20,
                 padding: "0.6rem 2.4rem",
                 cursor: "pointer",
-                boxShadow: "0 2px 12px rgba(5,150,105,0.25)",
+                boxShadow: "0 2px 12px rgba(47,74,58,0.25)",
               }}
             >
               Continue
@@ -177,25 +177,25 @@ export function PaywallGate({ onClose }: Props) {
               style={{
                 width: "100%",
                 background: "#ffffff",
-                border: `1px solid ${error ? CRIMSON : "hsl(220, 15%, 84%)"}`,
+                border: `1px solid ${error ? ERROR : "#cfdcc9"}`,
                 borderRadius: 6,
                 padding: "10px 16px",
                 textAlign: "center",
                 fontSize: 15,
-                color: "hsl(222, 20%, 12%)",
+                color: "#24382c",
                 fontFamily: ARIAL,
                 outline: "none",
                 boxSizing: "border-box",
               }}
             />
             {error && (
-              <p style={{ fontSize: 11, color: CRIMSON, margin: 0, textAlign: "center" }}>{error}</p>
+              <p style={{ fontSize: 11, color: ERROR, margin: 0, textAlign: "center" }}>{error}</p>
             )}
             <button
               onClick={handleSubmit}
               style={{
-                background: "linear-gradient(135deg, hsl(45, 95%, 50%), hsl(38, 90%, 42%))",
-                color: "hsl(222, 30%, 8%)",
+                background: "linear-gradient(135deg, #4f7a5e, #2f4a3a)",
+                color: "#ffffff",
                 fontFamily: ARIAL,
                 fontSize: 13,
                 fontWeight: 700,
@@ -205,7 +205,7 @@ export function PaywallGate({ onClose }: Props) {
                 borderRadius: 20,
                 padding: "0.6rem 2.4rem",
                 cursor: "pointer",
-                boxShadow: "0 4px 14px rgba(184,134,11,0.32)",
+                boxShadow: "0 4px 14px rgba(79,122,94,0.32)",
               }}
             >
               Unlock More Analyses
@@ -216,11 +216,11 @@ export function PaywallGate({ onClose }: Props) {
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                color: "hsl(222, 10%, 36%)",
+                color: "#3a5c47",
                 fontSize: 12,
                 fontFamily: ARIAL,
                 textDecoration: "underline",
-                textDecorationColor: "hsl(222,10%,60%)",
+                textDecorationColor: "#9bb8a3",
                 padding: "4px 0",
               }}
             >
@@ -229,7 +229,7 @@ export function PaywallGate({ onClose }: Props) {
           </div>
         )}
 
-        <p style={{ fontSize: 11, color: "hsl(222,10%,36%)", margin: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: 11, color: "#3a5c47", margin: 0, lineHeight: 1.5 }}>
           No spam. No third-party sharing. For the remnant only.
         </p>
       </motion.div>

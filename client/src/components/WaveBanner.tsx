@@ -1,10 +1,10 @@
-// Clear Signal wave banner. Dec 8: back to the calm rose-coloured line in its
-// gold frame (the multi-colour image read as a blotch at page width). Used on
-// the landing page and on the About page so both match.
+// Clear Signal wave banner. Jan 1 2027: the same calm line and frame, in green.
+// Used on the landing page and on the About page so both match. The earlier
+// rose-and-gold version is still in the images folder.
 export function WaveBanner({ maxWidth = 704 }: { maxWidth?: number }) {
   return (
     <img
-      src="/images/wave-banner.png"
+      src="/images/wave-banner-green.png"
       alt=""
       aria-hidden="true"
       draggable={false}

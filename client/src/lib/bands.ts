@@ -16,10 +16,10 @@ export const BAND_INFO: Record<Band, BandInfo> = {
   CLEAR: {
     title: "Clear",
     sentence: "Nothing in the measurements stands out.",
-    color: "hsl(161, 70%, 24%)",
-    tint: "hsl(152, 45%, 96%)",
-    border: "hsl(158, 45%, 62%)",
-    rgb: [18, 104, 75],
+    color: "#2f6a48",
+    tint: "#eef3ea",
+    border: "#9bb8a3",
+    rgb: [47, 106, 72],
   },
   "WORTH ATTENTION": {
     title: "Worth attention",
