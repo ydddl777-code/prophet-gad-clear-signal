@@ -1,416 +1,209 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/appState";
-import { motion } from "framer-motion";
-import { speakHuldah, playClip, stopClip, VOICE_CLIPS } from "@/lib/tts";
-import { WaveBanner } from "@/components/WaveBanner";
-import { NavArrows } from "@/components/NavArrows";
-
-// Dec 7: carousel removed. One professional portrait of Prophet Gad.
-const GAD_PORTRAIT = "/images/gad-headshot.jpg";
+import { playClip, stopAllSpeech, VOICE_CLIPS } from "@/lib/tts";
+import { BrandBanner } from "@/components/BrandBanner";
+import { useLocation } from "wouter";
+import { Play, Square } from "lucide-react";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
-const BG_COLOR = "#f4f7f1";
-const GOLD_DEEP = "#2f4a3a"; // Jan 1: calm green in place of gold
-const GOLD_GRADIENT = "linear-gradient(135deg, #3d6350, #2f4a3a)";
-const INK = "#24382c";
-const BURGUNDY = "#3d5a48";
 
-const HULDAH_GREETING =
-  "Friend... stranger... welcome. " +
-  "You have arrived at Clear Signal, a place of discernment, not judgment. " +
-  "I am Huldah, and I am here to guide you. " +
-  "Before we begin, how would you like to be addressed? " +
-  "You are not required to share your name. " +
-  "But if you do, your results will be prepared with that name. " +
-  "When you are ready, press Enter.";
-
-// Identical rendered size for both marks — lion and breastplate stay equal.
-const MARK_STYLE: import("react").CSSProperties = {
-  width: 44,
-  height: 44,
-  borderRadius: "50%",
-  objectFit: "cover",
-  border: "2px solid #9bb8a3",
-  boxShadow: "0 2px 10px rgba(47,74,58,0.28)",
-  background: "#ffffff",
-  display: "block",
-};
-
-function LionMark() {
-  return <img src="/images/lion-logo.webp" alt="Lion of Judah" style={MARK_STYLE} />;
-}
-
-function BreastplateMark() {
-  return <img src="/images/breastplate-logo.webp" alt="Twelve-stone breastplate" style={MARK_STYLE} />;
-}
-
-// One person on the landing page: a large office portrait with a bio box under it.
-function PersonCard({
+// One avatar: picture, label and name. With a clip, a Play button sits at the
+// bottom of the picture. Nothing plays until it is pressed.
+function AvatarCard({
   image,
-  alt,
-  label,
+  name,
   testId,
-  imageTestId,
-  children,
+  playing,
+  onToggle,
 }: {
   image: string;
-  alt: string;
-  label: string;
+  name: string;
   testId: string;
-  imageTestId?: string;
-  children: import("react").ReactNode;
+  playing?: boolean;
+  onToggle?: () => void;
 }) {
   return (
-    <div
-      style={{
-        flex: "1 1 300px",
-        maxWidth: 400,
-        minWidth: 0,
-        background: "#ffffff",
-        border: "1px solid #dfe8da",
-        borderTop: "3px solid #4f7a5e",
-        borderRadius: 8,
-        overflow: "hidden",
-        boxShadow: "0 8px 28px rgba(47,74,58,0.16)",
-      }}
-      data-testid={testId}
-    >
-      <img
-        src={image}
-        alt={alt}
-        draggable={false}
-        data-testid={imageTestId}
+    <div style={{ flex: "0 1 320px", minWidth: 0, textAlign: "center" }} data-testid={testId}>
+      <div
         style={{
-          width: "100%",
-          aspectRatio: "1 / 1",
-          objectFit: "cover",
-          objectPosition: "center 20%",
-          display: "block",
+          position: "relative",
+          borderRadius: 24,
+          overflow: "hidden",
+          boxShadow: "0 3px 12px rgba(47,74,58,0.22)",
+          aspectRatio: "720 / 806",
         }}
-      />
-      <div style={{ padding: "14px 16px 16px" }}>
-        <div
-          style={{
-            fontSize: 12,
-            fontWeight: 800,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: GOLD_DEEP,
-            marginBottom: 6,
-          }}
-        >
-          {label}
-        </div>
-        <div
-          style={{
-            fontSize: 15,
-            lineHeight: 1.6,
-            fontStyle: "italic",
-            color: BURGUNDY,
-            margin: 0,
-          }}
-        >
-          {children}
-        </div>
+      >
+        <img
+          src={image}
+          alt={`AI Avatar ${name}`}
+          draggable={false}
+          style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", display: "block" }}
+        />
+        {onToggle && (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={`${playing ? "Stop" : "Play"} ${name}'s greeting`}
+            data-testid={`button-play-${testId}`}
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 16,
+              transform: "translateX(-50%)",
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              background: "#ffffff",
+              color: "#2f4a3a",
+              border: "none",
+              borderRadius: 999,
+              padding: "12px 26px",
+              fontFamily: ARIAL,
+              fontSize: 20,
+              fontWeight: 700,
+              cursor: "pointer",
+              boxShadow: "0 2px 10px rgba(18,36,26,0.35)",
+            }}
+          >
+            {playing ? (
+              <Square style={{ width: 18, height: 18 }} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Play style={{ width: 20, height: 20 }} fill="currentColor" aria-hidden="true" />
+            )}
+            {playing ? "Stop" : "Play"}
+          </button>
+        )}
       </div>
+      <p style={{ margin: "18px 0 0", fontSize: 22, fontWeight: 700, color: "#4f7a5e", lineHeight: 1.2 }}>AI Avatar</p>
+      <p style={{ margin: "2px 0 0", fontSize: 32, fontWeight: 700, color: "#2f4a3a", lineHeight: 1.2 }}>{name}</p>
     </div>
   );
 }
 
 export function GreetingFlow() {
-  const { phase, setPhase, voiceEnabled } = useAppState();
-  const greetedRef = useRef(false);
+  const { phase, setPhase } = useAppState();
+  const [, navigate] = useLocation();
+  const [gadPlaying, setGadPlaying] = useState(false);
 
-  // Prophet Gad's recorded welcome starts when the landing page opens.
-  // Browsers do not let a page make sound until the visitor has clicked or
-  // tapped somewhere, so if the first try is blocked, the welcome starts on
-  // the visitor's first click or tap on this page instead.
+  // Leaving the front page stops the greeting.
   useEffect(() => {
-    if (phase !== "greeting" || greetedRef.current || !voiceEnabled) return;
-    greetedRef.current = true;
-
-    const onLanding = () => useAppState.getState().phase === "greeting";
-    let waitingForTap = false;
-    const onFirstTap = () => {
-      waitingForTap = false;
-      if (onLanding()) playClip(VOICE_CLIPS.gadWelcome);
-    };
-
-    const timer = setTimeout(async () => {
-      if (!onLanding()) return;
-      const ok = await playClip(VOICE_CLIPS.gadWelcome);
-      if (!ok && onLanding()) {
-        waitingForTap = true;
-        document.addEventListener("pointerdown", onFirstTap, { once: true });
-      }
-    }, 1200);
-
-    return () => {
-      clearTimeout(timer);
-      if (waitingForTap) document.removeEventListener("pointerdown", onFirstTap);
-    };
-  }, [phase, voiceEnabled]);
+    if (phase !== "greeting") setGadPlaying(false);
+  }, [phase]);
 
   if (phase !== "greeting") return null;
 
+  const toggleGad = () => {
+    if (gadPlaying) {
+      stopAllSpeech();
+      setGadPlaying(false);
+      return;
+    }
+    setGadPlaying(true);
+    const done = () => setGadPlaying(false);
+    playClip(VOICE_CLIPS.gadWelcome, done).then((ok) => {
+      if (!ok) done();
+    });
+  };
+
+  const begin = () => {
+    stopAllSpeech();
+    setPhase("name");
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto"
-      style={{
-        background: BG_COLOR,
-        backgroundImage: `
-          radial-gradient(ellipse at 20% 20%, rgba(79,122,94,0.07) 0%, transparent 60%),
-          radial-gradient(ellipse at 80% 80%, rgba(47,74,58,0.05) 0%, transparent 55%),
-          radial-gradient(ellipse at 50% 100%, rgba(79,122,94,0.06) 0%, transparent 50%)
-        `,
-        fontFamily: ARIAL,
-      }}
-    >
-      <div
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 10,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "10px 16px",
-          borderBottom: "2px solid #9bb8a3",
-          background: "rgba(255,255,255,0.96)",
-          backdropFilter: "blur(8px)",
-          boxShadow: "0 2px 14px rgba(47,74,58,0.12)",
-        }}
-      >
-        <div style={{ width: 44 }} />
+    <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: "#f9fbf7", fontFamily: ARIAL }}>
+      <BrandBanner appName="Clear Signal" tagline={"Know what you\u2019re listening to."} />
 
-        {/* Center block — title stays truly centered.
-            Dec 7: the BETA badge is back beside the title until the real
-            analyzer is live and checked. */}
-        <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
-          <div style={{ position: "relative", display: "inline-block" }}>
-            <h1
-              style={{
-                fontFamily: ARIAL,
-                fontWeight: 800,
-                fontSize: 30,
-                letterSpacing: "0.08em",
-                background: GOLD_GRADIENT,
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                color: GOLD_DEEP,
-                
-                margin: 0,
-                lineHeight: 1.1,
-              }}
-            >
-              Clear Signal
-            </h1>
-            <span
-              data-testid="badge-beta"
-              style={{
-                position: "absolute",
-                top: -2,
-                left: "100%",
-                marginLeft: 8,
-                fontFamily: ARIAL,
-                fontSize: 12,
-                fontWeight: 800,
-                letterSpacing: "0.12em",
-                color: "#ffffff",
-                background: "#4f7a5e",
-                borderRadius: 999,
-                padding: "2px 8px",
-              }}
-            >
-              BETA
-            </span>
-          </div>
-          <p
-            style={{
-              fontSize: 14,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#4f7a5e",
-              fontFamily: ARIAL,
-              margin: "3px 0 0",
-            }}
-          >
-            Remnant Seed Labs presents · Music Discernment
-          </p>
-        </div>
-
-        <div style={{ width: 44 }} />
-      </div>
-
-      <NavArrows onForward={() => { stopClip(); setPhase("name"); }} forwardLabel="Continue" />
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9 }}
+      <main
         style={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 18,
-          padding: "24px 20px 40px",
-          maxWidth: 1110,
-          margin: "18px auto 28px",
-          // thin gold line frame around the page content, as on the report
-          border: "1px solid #cfdcc9",
-          borderRadius: 10,
-          background: "rgba(255,255,255,0.55)",
+          padding: "44px 20px 52px",
+          maxWidth: 1100,
+          margin: "0 auto",
         }}
       >
-        {/* Dec 8: two large office portraits side by side, each with a short
-            bio box, in place of the small portrait and the thumbnail. */}
+        <button
+          type="button"
+          onClick={begin}
+          style={{
+            background: "#4f7a5e",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: 999,
+            padding: "20px 54px",
+            fontFamily: ARIAL,
+            fontSize: 28,
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 4px 14px rgba(47,74,58,0.30)",
+          }}
+          data-testid="button-start-greeting"
+        >
+          Check a Song
+        </button>
+
+        <p style={{ margin: "22px 0 0", fontSize: 22, lineHeight: 1.45, color: "#2f4a3a", textAlign: "center", maxWidth: 720 }}>
+          Upload any song. We measure the sound and show you what we find.
+        </p>
+
         <div
           style={{
             display: "flex",
             flexWrap: "wrap",
             justifyContent: "center",
-            gap: 22,
+            columnGap: 130,
+            rowGap: 48,
             width: "100%",
+            marginTop: 52,
           }}
         >
-          <PersonCard
+          <AvatarCard
             image="/images/gad-avatar.jpg"
-            alt="AI Avatar Prophet Gad"
-            label="AI Avatar · Prophet Gad"
+            name="Prophet Gad"
             testId="gad-bio-card"
-            imageTestId="img-gad-portrait"
-          >
-            &ldquo;Clear Signal is for anyone who wants to know what a song is doing before
-            it comes into the house. It measures the sound itself and reports what it finds. What
-            you listen to remains your choice.&rdquo;
-            <button
-              onClick={() => playClip(VOICE_CLIPS.gadWelcome)}
-              style={{
-                display: "block",
-                marginTop: 10,
-                background: "#ffffff",
-                color: GOLD_DEEP,
-                border: "1px solid #9bb8a3",
-                borderRadius: 999,
-                padding: "6px 14px",
-                fontSize: 13,
-                fontWeight: 800,
-                fontStyle: "normal",
-                letterSpacing: "0.04em",
-                cursor: "pointer",
-              }}
-              data-testid="button-hear-welcome"
-            >
-              &#9654; Hear Prophet Gad&rsquo;s welcome
-            </button>
-          </PersonCard>
-
-          <PersonCard
-            image="/images/huldah-avatar.jpg"
-            alt="AI Avatar Prophetess Huldah"
-            label="AI Avatar · Prophetess Huldah"
-            testId="huldah-greeting-card"
-          >
-            &ldquo;Welcome. You have arrived at Clear Signal, a place of discernment, not
-            judgment. I am Huldah, and I am here to guide you.&rdquo;
-          </PersonCard>
+            playing={gadPlaying}
+            onToggle={toggleGad}
+          />
+          <AvatarCard image="/images/huldah-avatar.jpg" name="Prophetess Huldah" testId="huldah-greeting-card" />
         </div>
+      </main>
 
-        <WaveBanner maxWidth={1062} />
-
-        <div
-          style={{
-            maxWidth: 760,
-            width: "100%",
-            background: "#ffffff",
-            border: "1px solid #dfe8da",
-            borderTop: "3px solid #4f7a5e",
-            borderRadius: 8,
-            padding: "16px 18px",
-            boxShadow: "0 8px 28px rgba(47,74,58,0.16)",
-          }}
-          data-testid="what-clear-signal-does"
-        >
-          <div
-            style={{
-              fontSize: 12,
-              fontWeight: 800,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: GOLD_DEEP,
-              marginBottom: 10,
-            }}
-          >
-            What Clear Signal Does
-          </div>
-          <ul
-            style={{
-              margin: 0,
-              paddingLeft: 20,
-              color: INK,
-              fontSize: 15,
-              lineHeight: 1.65,
-              fontFamily: ARIAL,
-            }}
-          >
-            <li style={{ marginBottom: 7 }}>
-              It is a <strong>music awareness tool</strong> — upload any song and it measures the
-              sound, usually in under a minute.
-            </li>
-            <li style={{ marginBottom: 7 }}>
-              Measures <strong>repetition</strong> — how much the sound changes over time.
-            </li>
-            <li style={{ marginBottom: 7 }}>
-              Measures <strong>dynamics</strong> — the natural rise and fall in loudness.
-            </li>
-            <li style={{ marginBottom: 7 }}>
-              Measures the <strong>low-end</strong> — how much of the sound is deep bass. Tempo
-              and key are reported as plain facts and are not scored.
-            </li>
-            <li style={{ marginBottom: 0 }}>
-              Measures the <strong>sound itself</strong> — repetition, dynamics and low-end — and
-              reports what it finds (0–100).
-            </li>
-          </ul>
-        </div>
-
-        <p
-          style={{
-            fontSize: 16,
-            lineHeight: 1.8,
-            textAlign: "justify",
-            color: BURGUNDY,
-            fontFamily: ARIAL,
-            margin: 0,
-            maxWidth: 760,
-          }}
-        >
-          Clear Signal applies the same measurements to every song, across traditions, genres, and
-          nations. It reports measured facts about the sound. It does not judge the artist or the
-          message.
-        </p>
-
+      <footer
+        style={{
+          borderTop: "1px solid #dfe3d4",
+          padding: "24px 16px 30px",
+          textAlign: "center",
+          fontSize: 17,
+          color: "#3a5c47",
+        }}
+      >
         <button
-          onClick={() => setPhase("name")}
-          style={{
-            background: GOLD_GRADIENT,
-            color: "#ffffff",
-            border: "1px solid #2f4a3a",
-            borderRadius: 6,
-            padding: "12px 22px",
-            fontSize: 15,
-            fontWeight: 800,
-            letterSpacing: "0.04em",
-            cursor: "pointer",
-            boxShadow: "0 4px 16px rgba(47,74,58,0.35)",
+          type="button"
+          onClick={() => {
+            stopAllSpeech();
+            navigate("/about");
           }}
-          data-testid="button-start-greeting"
+          style={{
+            background: "none",
+            border: "none",
+            padding: 0,
+            fontFamily: ARIAL,
+            fontSize: 17,
+            fontWeight: 700,
+            color: "#2f4a3a",
+            textDecoration: "underline",
+            textUnderlineOffset: 4,
+            cursor: "pointer",
+          }}
+          data-testid="button-front-about"
         >
-          Begin Analysis
+          About the Analysis
         </button>
-      </motion.div>
+        <span style={{ margin: "0 12px" }}>&middot;</span>
+        <span>&copy; 2027 Remnant Seed Labs LLC</span>
+      </footer>
     </div>
   );
 }
