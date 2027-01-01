@@ -26,7 +26,9 @@ export function PageNav({ onBack }: { onBack: () => void }) {
   const setPhase = useAppState((s) => s.setPhase);
 
   // Every page opens at its top.
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const goHome = () => {
     setPhase("greeting");
