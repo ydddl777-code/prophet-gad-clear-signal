@@ -72,7 +72,7 @@ export function UploadZone() {
   const [localNotice, setNotice] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(location.search.includes("look=paywall"));
 
   const notice = localNotice || serviceNotice;
 
