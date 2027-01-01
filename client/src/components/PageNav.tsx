@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { CSSProperties } from "react";
 import { ArrowLeft, Home } from "lucide-react";
 import { useLocation } from "wouter";
@@ -23,6 +24,9 @@ const BUTTON: CSSProperties = {
 export function PageNav({ onBack }: { onBack: () => void }) {
   const [location, navigate] = useLocation();
   const setPhase = useAppState((s) => s.setPhase);
+
+  // Every page opens at its top.
+  useEffect(() => window.scrollTo(0, 0), []);
 
   const goHome = () => {
     setPhase("greeting");
