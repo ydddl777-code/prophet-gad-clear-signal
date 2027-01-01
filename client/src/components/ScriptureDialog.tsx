@@ -5,8 +5,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Info } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const sections = [
   {
@@ -57,14 +55,13 @@ export function ScriptureDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="fixed bottom-4 left-4 z-40 text-primary"
+        <button
+          type="button"
+          className="mb-10 mt-6 rounded-full border-2 border-[#4f7a5e] bg-white px-7 py-3 text-lg font-bold text-[#2f4a3a] hover:brightness-95"
           data-testid="button-scripture-info"
         >
-          <Info className="w-5 h-5" />
-        </Button>
+          About Prophet Gad
+        </button>
       </DialogTrigger>
       <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
         <DialogHeader>
