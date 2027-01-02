@@ -5,7 +5,6 @@ import { GadCharacter } from "@/components/GadCharacter";
 import { UploadZone } from "@/components/UploadZone";
 import { ListeningState } from "@/components/ListeningState";
 import { VerdictDisplay } from "@/components/VerdictDisplay";
-import { ScriptureDialog } from "@/components/ScriptureDialog";
 import { ControlToggles } from "@/components/ControlToggles";
 import { PageNav } from "@/components/PageNav";
 import { motion, AnimatePresence } from "framer-motion";
@@ -55,8 +54,6 @@ export default function Home() {
           >
             <PageNav onBack={goBack} />
 
-            <ControlToggles />
-
             {/* Header */}
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -64,19 +61,12 @@ export default function Home() {
               transition={{ delay: 0.2, duration: 0.8 }}
               className="text-center mt-6 mb-1 px-4"
             >
-              <p
-                style={{
-                  fontSize: 18,
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  color: "#4f7a5e",
-                  fontFamily: ARIAL,
-                }}
+              <h1
+                style={{ margin: 0, fontSize: "clamp(38px, 5vw, 54px)", lineHeight: 1.1, fontWeight: 900, color: "#2f4a3a", fontFamily: ARIAL }}
                 data-testid="text-subheader"
               >
-                Music Discernment · For All Nations
-              </p>
+                Clear Signal
+              </h1>
             </motion.div>
 
             <div className={`flex-1 flex flex-col items-center justify-center gap-4 w-full px-4 pb-6 ${phase === "result" ? "max-w-3xl" : "max-w-lg"}`}>
@@ -101,7 +91,12 @@ export default function Home() {
               </AnimatePresence>
             </div>
 
-            <ScriptureDialog />
+            <div style={{ paddingBottom: 28 }}>
+              <ControlToggles />
+            </div>
+
+            {/* Jan 2 2027, bare bones: the About Prophet Gad pop-up (ScriptureDialog)
+                is kept in the code, out of view. */}
           </motion.div>
         )}
       </AnimatePresence>

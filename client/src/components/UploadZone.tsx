@@ -58,7 +58,6 @@ let currentRun = 0;
 
 export function UploadZone() {
   const {
-    userName,
     setPhase,
     setResult,
     setSongFileName,
@@ -202,19 +201,6 @@ export function UploadZone() {
         gap: 12,
       }}
     >
-      <p
-        className="text-center text-base"
-        style={{
-          textAlign: "center",
-          fontSize: 17,
-          margin: 0,
-          color: "#24382c",
-          fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
-        }}
-      >
-        {userName ? `Upload a song, ${userName}.` : "Upload a song."}
-      </p>
-
       {notice && (
         <p
           role="alert"
@@ -289,12 +275,10 @@ export function UploadZone() {
                 background: "#4f7a5e",
                 color: "#ffffff",
                 border: "1px solid #3a5c47",
-                borderRadius: 8,
-                padding: "13px 26px",
-                fontSize: 16,
-                fontWeight: 800,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
+                borderRadius: 999,
+                padding: "16px 32px",
+                fontSize: 24,
+                fontWeight: 700,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -308,13 +292,12 @@ export function UploadZone() {
             </button>
 
             <p
-              className="font-serif text-center text-sm"
-              style={{ textAlign: "center", fontSize: 15, margin: 0, color: "#3a5c47" }}
+              style={{ textAlign: "center", fontSize: 18, margin: 0, color: "#3a5c47" }}
             >
-              ...or drop your audio file here
+              or drop your file here
             </p>
-            <p className="text-xs" style={{ fontSize: 14, margin: 0, color: "#3a5c47" }}>
-              MP3, WAV, M4A, FLAC accepted, up to {MAX_FILE_MB} MB
+            <p style={{ fontSize: 16, margin: 0, textAlign: "center", color: "#3a5c47" }}>
+              MP3, WAV, M4A or FLAC, up to {MAX_FILE_MB} MB
             </p>
             <input
               ref={fileInputRef}
