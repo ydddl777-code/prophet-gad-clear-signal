@@ -118,7 +118,7 @@ export function GreetingFlow() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: "#f9fbf7", fontFamily: ARIAL }}>
+    <div className="relative z-50 min-h-screen overflow-x-clip" style={{ background: "#f9fbf7", fontFamily: ARIAL }}>
       <BackButtons
         onBack={() => {
           stopAllSpeech();
