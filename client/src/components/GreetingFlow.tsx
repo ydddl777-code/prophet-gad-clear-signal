@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/appState";
-import { playClip, stopAllSpeech, VOICE_CLIPS } from "@/lib/tts";
-import { BrandBanner } from "@/components/BrandBanner";
+import { playClip, speakHuldah, stopAllSpeech, VOICE_CLIPS } from "@/lib/tts";
+import { BackButtons, BrandBanner, SiteLinks, leaveFrontPage } from "@/components/SiteFrame";
 import { useLocation } from "wouter";
 import { Play, Square } from "lucide-react";
 
@@ -81,7 +81,7 @@ function AvatarCard({
 }
 
 export function GreetingFlow() {
-  const { phase, setPhase } = useAppState();
+  const { phase, setPhase, voiceEnabled } = useAppState();
   const [, navigate] = useLocation();
   const [gadPlaying, setGadPlaying] = useState(false);
 
@@ -106,13 +106,30 @@ export function GreetingFlow() {
   };
 
   const begin = () => {
+    // Jan 2 2027, bare bones: straight to the upload page. The step that asked
+    // for a name first (NameFlow) is kept in the code.
     stopAllSpeech();
-    setPhase("name");
+    setPhase("main");
+    if (voiceEnabled) {
+      playClip(VOICE_CLIPS.huldahUpload).then((ok) => {
+        if (!ok) speakHuldah("Welcome. Upload a song and Clear Signal will measure it.");
+      });
+    }
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: "#f9fbf7", fontFamily: ARIAL }}>
-      <BrandBanner appName="Clear Signal" tagline="Music Discernment for All Nations" />
+      <BackButtons
+        onBack={() => {
+          stopAllSpeech();
+          leaveFrontPage();
+        }}
+      />
+      <BrandBanner
+        appName="Clear Signal"
+        tagline="Music Discernment for All Nations"
+        picture="/images/meadow-banner.jpg"
+      />
 
       <main
         style={{
@@ -192,6 +209,10 @@ export function GreetingFlow() {
         >
           Support the Outreach
         </a>
+
+        <div style={{ marginTop: 56, width: "100%" }}>
+          <SiteLinks here="Clear Signal" />
+        </div>
       </main>
 
       <footer

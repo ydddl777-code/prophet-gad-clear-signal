@@ -1,12 +1,10 @@
 import { useAppState } from "@/lib/appState";
 import { Volume2, VolumeX } from "lucide-react";
-import { useLocation } from "wouter";
 
 const ARIAL = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
 
 export function ControlToggles() {
   const { voiceEnabled, setVoiceEnabled } = useAppState();
-  const [, navigate] = useLocation();
 
   const pill: React.CSSProperties = {
     background: "rgba(255,255,255,0.96)",
@@ -28,15 +26,6 @@ export function ControlToggles() {
 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, padding: "16px 12px 0" }}>
-      {/* About the Analysis */}
-      <button
-        onClick={() => navigate("/about")}
-        style={{ ...pill, color: "#2f4a3a" }}
-        data-testid="button-nav-about"
-      >
-        About the Analysis
-      </button>
-
       {/* Voice on/off */}
       <button
         onClick={() => setVoiceEnabled(!voiceEnabled)}

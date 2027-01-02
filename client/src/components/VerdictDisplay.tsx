@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useAppState, type Measure } from "@/lib/appState";
 import { BAND_INFO, RESULT_FOOTNOTE } from "@/lib/bands";
+import { SiteLinks } from "@/components/SiteFrame";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Download, HeartHandshake, BookOpen, ExternalLink } from "lucide-react";
+import { RotateCcw, Download } from "lucide-react";
 import { generateCertificate } from "@/lib/certificate";
 import { speakElevenLabs, speakBrowser } from "@/lib/tts";
 import { gadReading } from "@/lib/reading";
@@ -286,105 +287,7 @@ export function VerdictDisplay() {
         </Button>
       </div>
 
-      {/* The open door — a warm funnel to the wider ministry */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="w-full rounded-md p-5 flex flex-col gap-3"
-        style={{
-          background: "#ffffff",
-          border: "1px solid #dfe8da",
-          borderTop: "3px solid #4f7a5e",
-          boxShadow: "0 8px 28px rgba(79,122,94,0.16)",
-          textAlign: "left",
-        }}
-        data-testid="panel-open-door"
-      >
-        <p
-          className="text-center"
-          style={{
-            margin: 0,
-            fontSize: 16,
-            fontWeight: 700,
-            letterSpacing: "0.06em",
-            textAlign: "center",
-            color: "#2f4a3a",
-          }}
-        >
-          The door is open
-        </p>
-        <p
-          style={{
-            margin: "4px 0 0",
-            fontSize: 14,
-            textAlign: "center",
-            color: "#3a5c47",
-          }}
-        >
-          These rooms open in a new tab &mdash; Clear Signal stays right here for you.
-        </p>
-        <a
-          href="https://pgfc.ai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-md p-3"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "12px 14px",
-            borderRadius: 6,
-            background: "#f4f7f1",
-            border: "1px solid #dfe8da",
-            borderLeft: "3px solid #4f7a5e",
-            textDecoration: "none",
-            boxShadow: "0 2px 10px rgba(47,74,58,0.12)",
-          }}
-          data-testid="link-portal-pgfc"
-        >
-          <HeartHandshake style={{ width: 22, height: 22, color: "#4f7a5e", flexShrink: 0 }} />
-          <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "#24382c" }}>
-              Want prayer? Talk to the prophet
-            </span>
-            <span style={{ fontSize: 12, color: "#3a5c47" }}>
-              Fervent Counsel · pgfc.ai
-            </span>
-          </span>
-          <ExternalLink style={{ width: 14, height: 14, color: "#3a5c47", marginLeft: "auto", flexShrink: 0 }} />
-        </a>
-        <a
-          href="https://pgdd.ai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-md p-3"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "12px 14px",
-            borderRadius: 6,
-            background: "#f4f7f1",
-            border: "1px solid #dfe8da",
-            borderLeft: "3px solid #4f7a5e",
-            textDecoration: "none",
-            boxShadow: "0 2px 10px rgba(47,74,58,0.12)",
-          }}
-          data-testid="link-portal-pgdd"
-        >
-          <BookOpen style={{ width: 22, height: 22, color: "#4f7a5e", flexShrink: 0 }} />
-          <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "#24382c" }}>
-              Have a Bible question — any question?
-            </span>
-            <span style={{ fontSize: 12, color: "#3a5c47" }}>
-              Ask it · pgdd.ai
-            </span>
-          </span>
-          <ExternalLink style={{ width: 14, height: 14, color: "#3a5c47", marginLeft: "auto", flexShrink: 0 }} />
-        </a>
-      </motion.div>
+      <SiteLinks here="Clear Signal" />
     </motion.div>
   );
 }

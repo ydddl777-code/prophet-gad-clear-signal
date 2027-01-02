@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useAppState } from "@/lib/appState";
 import { GreetingFlow } from "@/components/GreetingFlow";
-import { NameFlow } from "@/components/NameFlow";
 import { GadCharacter } from "@/components/GadCharacter";
 import { UploadZone } from "@/components/UploadZone";
 import { ListeningState } from "@/components/ListeningState";
@@ -20,8 +19,7 @@ export default function Home() {
   // One step back. Used by the Back button on the page and by the browser's own.
   const goBack = () => {
     const now = useAppState.getState().phase;
-    if (now === "name") setPhase("greeting");
-    else if (now === "main") setPhase("name");
+    if (now === "name" || now === "main") setPhase("greeting");
     else if (now === "listening" || now === "result") setPhase("main");
   };
 
@@ -46,7 +44,6 @@ export default function Home() {
   return (
     <div className="relative min-h-screen chamber-bg" style={{ fontFamily: ARIAL }}>
       <GreetingFlow />
-      <NameFlow />
 
       <AnimatePresence>
         {showMainContent && (
@@ -84,22 +81,6 @@ export default function Home() {
 
             <div className={`flex-1 flex flex-col items-center justify-center gap-4 w-full px-4 pb-6 ${phase === "result" ? "max-w-3xl" : "max-w-lg"}`}>
               <GadCharacter />
-
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-                style={{
-                  fontSize: 18,
-                  fontStyle: "italic",
-                  textAlign: "center",
-                  color: "#3a5c47",
-                  fontFamily: ARIAL,
-                  margin: 0,
-                }}
-              >
-                Clear Signal measures the sound itself: repetition, dynamics and low-end.
-              </motion.p>
 
               <AnimatePresence mode="wait">
                 {phase === "main" && (

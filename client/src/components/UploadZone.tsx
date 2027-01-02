@@ -326,19 +326,6 @@ export function UploadZone() {
               data-testid="input-file-upload"
             />
           </div>
-
-        <p
-          style={{
-            margin: "14px 0 0",
-            fontSize: 15,
-            lineHeight: 1.5,
-            textAlign: "center",
-            color: "#3a5c47",
-          }}
-          data-testid="text-link-note"
-        >
-          Link analysis is coming later. For now, upload the audio file.
-        </p>
       </div>
     </motion.div>
   );

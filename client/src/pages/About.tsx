@@ -1,8 +1,6 @@
 import { useLocation } from "wouter";
-import { WaveBanner } from "@/components/WaveBanner";
 import { motion } from "framer-motion";
 import {
-  ExternalLink,
   AudioWaveform,
   BookOpen,
   TriangleAlert,
@@ -54,11 +52,6 @@ const CATEGORIES = [
   },
 ];
 
-// Same colour wave image as the landing page (Dec 7).
-function WaveformHero() {
-  return <WaveBanner maxWidth={680} />;
-}
-
 function Section({
   title,
   children,
@@ -95,6 +88,8 @@ function Section({
   );
 }
 
+// Jan 2 2027, bare bones: the two long essays and the wave picture came off
+// this page. They are in this file's history, before this change.
 export default function About() {
   const [, navigate] = useLocation();
 
@@ -127,19 +122,6 @@ export default function About() {
           textAlign: "center",
         }}
       >
-        <p
-          style={{
-            fontSize: 15,
-            fontWeight: 700,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: MAIN,
-            fontFamily: ARIAL,
-            margin: 0,
-          }}
-        >
-          Music Discernment · In Harmony with Heaven
-        </p>
         <h1
           style={{
             fontFamily: ARIAL,
@@ -156,23 +138,8 @@ export default function About() {
           }}
           data-testid="text-about-title"
         >
-          The Science Behind the Signal
+          About the Analysis
         </h1>
-        <p
-          style={{
-            fontSize: 19,
-            color: BODY,
-            fontStyle: "italic",
-            margin: 0,
-            fontFamily: ARIAL,
-          }}
-        >
-          Why music matters more than you think
-        </p>
-
-        <div style={{ marginTop: 8, width: "100%" }}>
-          <WaveformHero />
-        </div>
       </motion.header>
 
       {/* Content */}
@@ -185,50 +152,6 @@ export default function About() {
           padding: "0 20px 60px",
         }}
       >
-        {/* Section 1 */}
-        <Section title="Sound Shapes the Mind">
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY, margin: 0 }}>
-            Every sound that enters the human ear triggers a measurable neurological response. This is not
-            opinion — it is documented neuroscience. Specific frequencies, tempos, and rhythmic patterns
-            can induce altered states of consciousness, bypass critical thinking, and create emotional
-            dependency. The question is not whether music affects the brain. The question is whether the
-            music you allow into your worship, your home, and your spirit has been designed to help you —
-            or to manipulate you.
-          </p>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY, margin: "14px 0 0" }}>
-            Clear Signal draws on decades of neuroscience research and thousands of years of documented
-            history to answer that question for any song you submit. The measure is simple and universal:
-            harmony with heaven — music the Lord would accept, music the angels could sing, music fit for
-            every tribe and nation, with nothing in it that offends or manipulates.
-          </p>
-        </Section>
-
-        {/* Section 2 */}
-        <Section title="Civilizations Have Known This for Millennia">
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY, margin: 0 }}>
-            The relationship between music and the rise or fall of civilizations is not new. Ancient China's{" "}
-            <em>Yue Ji</em> (Record of Music) documented how the corruption of court music preceded dynastic
-            collapse. The Roman Empire's shift from disciplined hymns to theatrical spectacle paralleled its moral
-            decline. The Bwa Kayiman ceremony of 1791 demonstrated the intense social power of rhythmic
-            invocation. Tibetan, Kurdish, West African, and Indigenous traditions worldwide have long
-            understood that certain rhythmic and tonal patterns open gates — and others close them.
-          </p>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY, margin: "14px 0 0" }}>
-            Western science has only recently caught up. Brainwave entrainment, binaural beat research,
-            the documented effects of 432Hz vs. 440Hz tuning systems, the use of infrasound in crowd
-            control and mass emotion manipulation — these are not fringe topics. They are peer-reviewed,
-            funded, and actively studied. And yet most people never ask whether the music playing on
-            Sunday morning — or in their child's headphones — has been engineered with any of these
-            techniques in mind.
-          </p>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: BODY, margin: "14px 0 0" }}>
-            Clear Signal stands on this historical foundation. We are not inventing a theory. We are
-            applying what civilizations have understood for millennia to the music being played in
-            churches, homes, and headphones today. The full historical analysis is documented in
-            Prophet Gad's published study of music and the spirit, available through his catalog.
-          </p>
-        </Section>
-
         {/* Section 3 — cards */}
         <Section title="What We Measure">
           <div
@@ -262,7 +185,7 @@ export default function About() {
                     style={{
                       fontFamily: ARIAL,
                       fontWeight: 700,
-                      fontSize: 14,
+                      fontSize: 18,
                       color: DEEP,
                       margin: 0,
                       letterSpacing: "0.06em",
@@ -271,7 +194,7 @@ export default function About() {
                     {cat.title}
                   </h3>
                 </div>
-                <p style={{ fontSize: 15, lineHeight: 1.7, color: DIM, margin: 0 }}>{cat.desc}</p>
+                <p style={{ fontSize: 17, lineHeight: 1.6, color: DIM, margin: 0 }}>{cat.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -289,7 +212,7 @@ export default function About() {
               boxShadow: "0 8px 28px rgba(79,122,94,0.12)",
             }}
           >
-            <p style={{ fontSize: 15, lineHeight: 1.85, color: DIM, margin: 0 }}>
+            <p style={{ fontSize: 17, lineHeight: 1.65, color: DIM, margin: 0 }}>
               Clear Signal is a personal discernment tool developed by Prophet Gad. Analysis results
               reflect one simple measure — harmony with heaven, music with nothing in it that offends
               or manipulates — and are provided for personal educational reference only. Clear Signal does
@@ -314,67 +237,6 @@ export default function About() {
             </p>
           </div>
         </Section>
-
-        {/* Footer links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          style={{
-            width: "100%",
-            maxWidth: 680,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 14,
-            paddingTop: 10,
-            borderTop: `1px solid ${BORDER}`,
-          }}
-        >
-          <a
-            href="https://prophetgad.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 14,
-              fontWeight: 700,
-              color: DEEP,
-              textDecoration: "underline",
-              letterSpacing: "0.06em",
-              fontFamily: ARIAL,
-            }}
-            data-testid="link-remnant-seed-publication"
-          >
-            Read Prophet Gad's full publication on music
-            <ExternalLink style={{ width: 13, height: 13 }} />
-          </a>
-          <button
-            onClick={() => navigate("/")}
-            style={{
-              background: "#4f7a5e",
-              border: `1px solid #3a5c47`,
-              borderRadius: 6,
-              padding: "10px 26px",
-              cursor: "pointer",
-              color: "#ffffff",
-              fontSize: 14,
-              fontWeight: 700,
-              fontFamily: ARIAL,
-              letterSpacing: "0.08em",
-              boxShadow: "0 4px 14px rgba(47,74,58,0.32)",
-            }}
-            data-testid="button-return-analysis"
-          >
-            Return to Analysis
-          </button>
-          <p style={{ fontSize: 14, color: "#3a5c47", textAlign: "center", fontFamily: ARIAL, margin: 0 }}>
-            Remnant Seed Labs
-          </p>
-        </motion.div>
       </main>
     </div>
   );
