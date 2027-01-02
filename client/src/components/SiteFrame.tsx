@@ -20,10 +20,10 @@ const CSS = `
 .rsl-beta{display:inline-block;flex:none;padding:.25em .8em;border:1px solid #cfdcc9;border-radius:999px;background:#4f7a5e;color:#fff;font-size:max(14px,calc(1.15*var(--u)));font-weight:700;letter-spacing:.12em;line-height:1.5;text-shadow:none}
 .rsl-box p,.rsl-box h1{white-space:nowrap}
 .rsl-gold{color:#ffe06b;font-weight:700;font-size:calc(3.5*var(--u));line-height:1.1}
-.rsl-name{color:#fff;font-weight:900;font-size:calc(6.5*var(--u));line-height:1.12;letter-spacing:-.01em}
+.rsl-name{color:#fff;font-weight:900;font-size:calc(6.2*var(--u));line-height:1.12;letter-spacing:-.01em}
 .rsl-line{font-weight:700;font-size:calc(2.6*var(--u));line-height:1.25}
 .rsl-banner .rsl-box p.rsl-line{margin-top:calc(.7*var(--u))}
-.rsl-brand .rsl-name{color:#ffe06b;font-size:calc(5.5*var(--u));line-height:1.1}
+.rsl-brand .rsl-name{color:#ffe06b;font-size:calc(5.1*var(--u));line-height:1.1}
 .rsl-brand .rsl-gold{color:#fff;font-size:calc(3.6*var(--u));line-height:1.2}
 .rsl-brand .rsl-line{font-size:calc(2.9*var(--u))}
 .rsl-brand.rsl-long .rsl-line{font-size:calc(2*var(--u))}
